@@ -66,7 +66,10 @@ fn start() -> Daemon {
     };
     let t0 = Instant::now();
     while TcpStream::connect(("127.0.0.1", rtsp)).is_err() {
-        assert!(t0.elapsed() < Duration::from_secs(10), "daemon did not start");
+        assert!(
+            t0.elapsed() < Duration::from_secs(10),
+            "daemon did not start"
+        );
         std::thread::sleep(Duration::from_millis(50));
     }
     d
@@ -99,12 +102,7 @@ fn header<'a>(head: &'a str, name: &str) -> &'a str {
         .unwrap_or_else(|| panic!("missing {name} in\n{head}"))
 }
 
-fn rtsp(
-    w: &mut TcpStream,
-    r: &mut BufReader<TcpStream>,
-    req: &str,
-    cseq: u32,
-) -> (String, String) {
+fn rtsp(w: &mut TcpStream, r: &mut BufReader<TcpStream>, req: &str, cseq: u32) -> (String, String) {
     write!(w, "{req}\r\nCSeq: {cseq}\r\n\r\n").unwrap();
     let (h, b) = read_response(r);
     assert!(h.contains(&format!("CSeq: {cseq}")), "{h}");
@@ -120,7 +118,8 @@ fn end_to_end() {
 
     // --- HTTP: description and state
     let mut s = TcpStream::connect(("127.0.0.1", d.http)).unwrap();
-    s.write_all(b"GET /desc.xml HTTP/1.1\r\nHost: x\r\n\r\n").unwrap();
+    s.write_all(b"GET /desc.xml HTTP/1.1\r\nHost: x\r\n\r\n")
+        .unwrap();
     let (h, xml) = read_response(&mut BufReader::new(s));
     assert!(h.starts_with("HTTP/1.1 200 OK"), "{h}");
     assert!(xml.contains("DVBS2-1"), "{xml}");
@@ -306,7 +305,10 @@ fn end_to_end() {
             assert!(st.success(), "exit status {st}");
             break;
         }
-        assert!(t0.elapsed() < Duration::from_secs(10), "no exit after SIGTERM");
+        assert!(
+            t0.elapsed() < Duration::from_secs(10),
+            "no exit after SIGTERM"
+        );
         std::thread::sleep(Duration::from_millis(50));
     }
 }
