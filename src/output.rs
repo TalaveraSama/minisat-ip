@@ -330,7 +330,7 @@ pub fn packetize(
         }
         bounds.push((start, len));
     };
-    for pkt in data.chunks_exact(TS_PACKET) {
+    for pkt in data.as_chunks::<TS_PACKET>().0 {
         if !pids.contains(pid_of(pkt)) {
             continue;
         }
@@ -362,7 +362,7 @@ pub fn filter_ts(data: &[u8], pids: &PidSet, out: &mut Vec<u8>) -> usize {
         return data.len() / TS_PACKET;
     }
     let mut n = 0;
-    for pkt in data.chunks_exact(TS_PACKET) {
+    for pkt in data.as_chunks::<TS_PACKET>().0 {
         if pids.contains(pid_of(pkt)) {
             out.extend_from_slice(pkt);
             n += 1;

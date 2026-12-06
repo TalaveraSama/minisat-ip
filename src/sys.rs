@@ -157,10 +157,11 @@ pub const fn iow(ty: u8, nr: u8, size: usize) -> u32 {
     ioc_encode(ioc::WRITE, ty, nr, size)
 }
 
-/// ioctl with a pointer argument.
-pub fn ioctl_ptr<T>(fd: RawFd, req: u32, arg: *mut T) -> io::Result<c_int> {
-    // SAFETY: caller passes a valid pointer to a struct matching `req`.
-    let r = unsafe { ioctl(fd, req as IoctlReq, arg) };
+/// ioctl whose argument points to `arg`. `T` must be the `#[repr(C)]`
+/// layout the request expects (checked by size asserts in `dvb::api`).
+pub fn ioctl_ptr<T>(fd: RawFd, req: u32, arg: &mut T) -> io::Result<c_int> {
+    // SAFETY: `arg` is a valid, exclusive reference for the whole call.
+    let r = unsafe { ioctl(fd, req as IoctlReq, arg as *mut T) };
     if r < 0 {
         Err(io::Error::last_os_error())
     } else {

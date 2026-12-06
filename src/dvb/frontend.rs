@@ -523,7 +523,7 @@ impl Frontend {
         // Discard stale frontend events (non-blocking fd).
         let mut ev = [0u32; 10];
         for _ in 0..64 {
-            if ioctl_ptr(fd, FE_GET_EVENT, ev.as_mut_ptr()).is_err() {
+            if ioctl_ptr(fd, FE_GET_EVENT, &mut ev).is_err() {
                 break;
             }
         }

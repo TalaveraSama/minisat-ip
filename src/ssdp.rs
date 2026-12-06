@@ -259,7 +259,7 @@ mod tests {
             "urn:dial-multiscreen-org:service:dial:1",
         );
         assert_eq!(classify(&other, "abc", 1, false), Action::Ignore);
-        let clash = format!("{}DEVICEID.SES.COM: 1\r\n\r\n", ms.trim_end());
+        let clash = format!("{}\r\nDEVICEID.SES.COM: 1\r\n\r\n", ms.trim_end());
         assert_eq!(classify(&clash, "abc", 1, true), Action::ChangeDeviceId);
         assert_eq!(
             classify(&clash, "abc", 1, false),
