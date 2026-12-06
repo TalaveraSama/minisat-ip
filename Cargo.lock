@@ -1,0 +1,5 @@
+version = 3
+
+[[package]]
+name = "minisatip-rs"
+version = "0.1.0"
