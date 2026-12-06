@@ -2,91 +2,59 @@
 rustc 1.100.1 (20ddd0171 2026-11-25)
 == fmt
 == build
-    Finished `release` profile [optimized] target(s) in 7.52s
+    Finished `release` profile [optimized] target(s) in 8.53s
 == test
    Compiling minisatip-rs v0.1.0 (/home/runner/work/minisat-ip/minisat-ip)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.49s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.85s
      Running unittests src/lib.rs (target/debug/build/minisatip-rs/b32c02ac0f1dfb80/out/minisatip_rs-b32c02ac0f1dfb80)
 
 running 39 tests
-[06/12 20:10:12.220 server::tests::allocation_sharing_and_exhaustion]: stream 0: new session 0815543762 from 127.0.0.1
-[06/12 20:10:12.220 server::tests::allocation_sharing_and_exhaustion]: virtual adapter 0 opened (/tmp/minisatip-rs-test-2446-2834281027-0.ts)
-[06/12 20:10:12.220 server::tests::allocation_sharing_and_exhaustion]: stream 0: play on adapter 0 dvbs2 11494MHz pol=h sr=22000 src=1 pids=0,1
-[06/12 20:10:12.220 server::tests::delivers_rtp_from_virtual_tuner]: stream 0: new session 0576780340 from 127.0.0.1
-[06/12 20:10:12.220 server::tests::allocation_sharing_and_exhaustion]: stream 1: new session 0671655651 from 127.0.0.1
-[06/12 20:10:12.220 server::tests::allocation_sharing_and_exhaustion]: stream 1: play on adapter 0 dvbs2 11494MHz pol=h sr=22000 src=1 pids=2
-[06/12 20:10:12.220 server::tests::delivers_rtp_from_virtual_tuner]: virtual adapter 0 opened (/tmp/minisatip-rs-test-2446-1867295183-0.ts)
-[06/12 20:10:12.220 server::tests::allocation_sharing_and_exhaustion]: stream 2: new session 0131937811 from 127.0.0.1
-[06/12 20:10:12.220 server::tests::delivers_rtp_from_virtual_tuner]: stream 0: play on adapter 0 dvbs2 11494MHz pol=h sr=22000 src=1 pids=1
-[06/12 20:10:12.220 server::tests::allocation_sharing_and_exhaustion]: stream 3: new session 0042631748 from 127.0.0.1
-[06/12 20:10:12.220 server::tests::allocation_sharing_and_exhaustion]: stream 0: session 0815543762 ended (teardown)
-[06/12 20:10:12.220 server::tests::allocation_sharing_and_exhaustion]: stream 1: session 0671655651 ended (teardown)
-[06/12 20:10:12.221 server::tests::allocation_sharing_and_exhaustion]: stream 2: play on adapter 0 dvbs2 12188MHz pol=h sr=27500 src=1 pids=0
-[06/12 20:10:12.221 server::tests::allocation_sharing_and_exhaustion]: stream 2: session 0131937811 ended (shutdown)
-[06/12 20:10:12.221 server::tests::allocation_sharing_and_exhaustion]: stream 3: session 0042631748 ended (shutdown)
-[06/12 20:10:12.221 server::tests::allocation_sharing_and_exhaustion]: adapter 0 closed
-test ssdp::tests::classifies_messages ... FAILED
-[06/12 20:10:12.221 server::tests::retune_single_user_and_pid_change]: stream 0: new session 0438573717 from 127.0.0.1
-[06/12 20:10:12.221 server::tests::retune_single_user_and_pid_change]: virtual adapter 0 opened (/tmp/minisatip-rs-test-2446-3796844951-0.ts)
-[06/12 20:10:12.221 server::tests::retune_single_user_and_pid_change]: stream 0: play on adapter 0 dvbs2 11494MHz pol=h sr=22000 src=1 pids=0,1
-[06/12 20:10:12.221 server::tests::retune_single_user_and_pid_change]: stream 0: play on adapter 0 dvbs2 12188MHz pol=h sr=27500 src=1 pids=0
-[06/12 20:10:12.221 server::tests::retune_single_user_and_pid_change]: stream 0: play on adapter 0 dvbs2 12188MHz pol=h sr=27500 src=1 pids=0,5
-[06/12 20:10:12.221 server::tests::retune_single_user_and_pid_change]: stream 1: new session 0664750260 from 127.0.0.1
-[06/12 20:10:12.221 server::tests::retune_single_user_and_pid_change]: virtual adapter 1 opened (/tmp/minisatip-rs-test-2446-1637572024-1.ts)
-[06/12 20:10:12.221 server::tests::retune_single_user_and_pid_change]: stream 1: play on adapter 1 dvbs2 11494MHz pol=h sr=22000 src=1 pids=0,1
-[06/12 20:10:12.221 server::tests::retune_single_user_and_pid_change]: stream 0: session 0438573717 ended (shutdown)
-[06/12 20:10:12.221 server::tests::retune_single_user_and_pid_change]: stream 1: session 0664750260 ended (shutdown)
-[06/12 20:10:12.221 server::tests::retune_single_user_and_pid_change]: adapter 0 closed
-[06/12 20:10:12.221 server::tests::retune_single_user_and_pid_change]: adapter 1 closed
-[06/12 20:10:12.246 server::tests::delivers_rtp_from_virtual_tuner]: stream 0: session 0576780340 ended (shutdown)
-[06/12 20:10:12.246 server::tests::delivers_rtp_from_virtual_tuner]: adapter 0 closed
+[06/12 20:12:37.144 server::tests::delivers_rtp_from_virtual_tuner]: stream 0: new session 0202742186 from 127.0.0.1
+[06/12 20:12:37.144 server::tests::allocation_sharing_and_exhaustion]: stream 0: new session 0166543498 from 127.0.0.1
+[06/12 20:12:37.144 server::tests::delivers_rtp_from_virtual_tuner]: virtual adapter 0 opened (/tmp/minisatip-rs-test-3145-1400552344-0.ts)
+[06/12 20:12:37.144 server::tests::allocation_sharing_and_exhaustion]: virtual adapter 0 opened (/tmp/minisatip-rs-test-3145-2826995786-0.ts)
+[06/12 20:12:37.144 server::tests::delivers_rtp_from_virtual_tuner]: stream 0: play on adapter 0 dvbs2 11494MHz pol=h sr=22000 src=1 pids=1
+[06/12 20:12:37.144 server::tests::allocation_sharing_and_exhaustion]: stream 0: play on adapter 0 dvbs2 11494MHz pol=h sr=22000 src=1 pids=0,1
+[06/12 20:12:37.144 server::tests::allocation_sharing_and_exhaustion]: stream 1: new session 0531256972 from 127.0.0.1
+[06/12 20:12:37.144 server::tests::allocation_sharing_and_exhaustion]: stream 1: play on adapter 0 dvbs2 11494MHz pol=h sr=22000 src=1 pids=2
+[06/12 20:12:37.144 server::tests::allocation_sharing_and_exhaustion]: stream 2: new session 0807412517 from 127.0.0.1
+[06/12 20:12:37.145 server::tests::allocation_sharing_and_exhaustion]: stream 3: new session 0126206505 from 127.0.0.1
+test sys::tests::sockaddr_layout ... ok[06/12 20:12:37.145 server::tests::allocation_sharing_and_exhaustion]: stream 0: session 0166543498 ended (teardown)
 
-failures:
+[06/12 20:12:37.145 server::tests::allocation_sharing_and_exhaustion]: stream 1: session 0531256972 ended (teardown)
+[06/12 20:12:37.145 server::tests::allocation_sharing_and_exhaustion]: stream 2: play on adapter 0 dvbs2 12188MHz pol=h sr=27500 src=1 pids=0
+[06/12 20:12:37.145 server::tests::allocation_sharing_and_exhaustion]: stream 2: session 0807412517 ended (shutdown)
+[06/12 20:12:37.145 server::tests::allocation_sharing_and_exhaustion]: stream 3: session 0126206505 ended (shutdown)
+[06/12 20:12:37.145 server::tests::allocation_sharing_and_exhaustion]: adapter 0 closed
+[06/12 20:12:37.145 server::tests::retune_single_user_and_pid_change]: stream 0: new session 0547020866 from 127.0.0.1
+[06/12 20:12:37.145 server::tests::retune_single_user_and_pid_change]: virtual adapter 0 opened (/tmp/minisatip-rs-test-3145-4165691882-0.ts)
+[06/12 20:12:37.145 server::tests::retune_single_user_and_pid_change]: stream 0: play on adapter 0 dvbs2 11494MHz pol=h sr=22000 src=1 pids=0,1
+[06/12 20:12:37.146 server::tests::retune_single_user_and_pid_change]: stream 0: play on adapter 0 dvbs2 12188MHz pol=h sr=27500 src=1 pids=0
+[06/12 20:12:37.146 server::tests::retune_single_user_and_pid_change]: stream 0: play on adapter 0 dvbs2 12188MHz pol=h sr=27500 src=1 pids=0,5
+[06/12 20:12:37.146 server::tests::retune_single_user_and_pid_change]: stream 1: new session 0102909165 from 127.0.0.1
+[06/12 20:12:37.146 server::tests::retune_single_user_and_pid_change]: virtual adapter 1 opened (/tmp/minisatip-rs-test-3145-770518258-1.ts)
+[06/12 20:12:37.146 server::tests::retune_single_user_and_pid_change]: stream 1: play on adapter 1 dvbs2 11494MHz pol=h sr=22000 src=1 pids=0,1
+[06/12 20:12:37.146 server::tests::retune_single_user_and_pid_change]: stream 0: session 0547020866 ended (shutdown)
+[06/12 20:12:37.146 server::tests::retune_single_user_and_pid_change]: stream 1: session 0102909165 ended (shutdown)
+[06/12 20:12:37.146 server::tests::retune_single_user_and_pid_change]: adapter 0 closed
+[06/12 20:12:37.146 server::tests::retune_single_user_and_pid_change]: adapter 1 closed
+[06/12 20:12:37.170 server::tests::delivers_rtp_from_virtual_tuner]: stream 0: session 0202742186 ended (shutdown)
+[06/12 20:12:37.170 server::tests::delivers_rtp_from_virtual_tuner]: adapter 0 closed
 
----- ssdp::tests::classifies_messages stdout ----
+test result: ok. 39 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
 
-thread 'ssdp::tests::classifies_messages' (2479) panicked at src/ssdp.rs:263:9:
-assertion `left == right` failed
-  left: Reply("urn:ses-com:device:SatIPServer:1")
- right: ChangeDeviceId
-note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+     Running unittests src/main.rs (target/debug/build/minisatip-rs/24c2d263460e71f5/out/minisatip_rs-24c2d263460e71f5)
 
+running 1 test
 
-failures:
-    ssdp::tests::classifies_messages
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
-test result: FAILED. 38 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+   Doc-tests minisatip_rs
 
-error: test failed, to rerun pass `--lib`
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
 == clippy
     Checking minisatip-rs v0.1.0 (/home/runner/work/minisat-ip/minisat-ip)
-error: using `chunks_exact` with a constant chunk size
-   --> src/output.rs:333:21
-    |
-333 |     for pkt in data.chunks_exact(TS_PACKET) {
-    |                     ^^^^^^^^^^^^^^^^^^^^^^^ help: consider using `as_chunks` instead: `as_chunks::<TS_PACKET>().0`
-    |
-    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#chunks_exact_to_as_chunks
-    = note: `-D clippy::chunks-exact-to-as-chunks` implied by `-D warnings`
-    = help: to override `-D warnings` add `#[allow(clippy::chunks_exact_to_as_chunks)]`
-
-error: using `chunks_exact` with a constant chunk size
-   --> src/output.rs:365:21
-    |
-365 |     for pkt in data.chunks_exact(TS_PACKET) {
-    |                     ^^^^^^^^^^^^^^^^^^^^^^^ help: consider using `as_chunks` instead: `as_chunks::<TS_PACKET>().0`
-    |
-    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#chunks_exact_to_as_chunks
-
-error: this public function might dereference a raw pointer but is not marked `unsafe`
-   --> src/sys.rs:163:49
-    |
-163 |     let r = unsafe { ioctl(fd, req as IoctlReq, arg) };
-    |                                                 ^^^
-    |
-    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#not_unsafe_ptr_arg_deref
-    = note: `#[deny(clippy::not_unsafe_ptr_arg_deref)]` on by default
-
-error: could not compile `minisatip-rs` (lib) due to 3 previous errors
-warning: build failed, waiting for other jobs to finish...
-error: could not compile `minisatip-rs` (lib test) due to 3 previous errors
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.19s
