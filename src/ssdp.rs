@@ -41,7 +41,10 @@ pub fn notify_packets(srv: &Server, local: IpAddr, alive: bool) -> Vec<String> {
         if alive {
             p.push_str("CACHE-CONTROL: max-age=1800\r\n");
         }
-        p.push_str(&format!("LOCATION: {}\r\nNT: {nt}\r\n", location(srv, local)));
+        p.push_str(&format!(
+            "LOCATION: {}\r\nNT: {nt}\r\n",
+            location(srv, local)
+        ));
         p.push_str(&format!(
             "NTS: ssdp:{}\r\n",
             if alive { "alive" } else { "byebye" }
@@ -193,9 +196,7 @@ pub fn run(srv: Arc<Server>, persist: impl Fn(u32)) {
     let mut buf = [0u8; 2048];
     while !srv.shutdown.load(Relaxed) {
         // A second announcement shortly after start helps with packet loss.
-        if (!resent && last.elapsed() > Duration::from_secs(3))
-            || last.elapsed() > ANNOUNCE_EVERY
-        {
+        if (!resent && last.elapsed() > Duration::from_secs(3)) || last.elapsed() > ANNOUNCE_EVERY {
             send_notify(&sock, &srv, true);
             last = Instant::now();
             resent = true;
@@ -249,13 +250,23 @@ mod tests {
             Action::Reply(ST_SATIP.into())
         );
         let all = ms.replace("urn:ses-com:device:SatIPServer:1", "ssdp:all");
-        assert_eq!(classify(&all, "abc", 1, false), Action::Reply(ST_SATIP.into()));
-        let other = ms.replace("urn:ses-com:device:SatIPServer:1", "urn:dial-multiscreen-org:service:dial:1");
+        assert_eq!(
+            classify(&all, "abc", 1, false),
+            Action::Reply(ST_SATIP.into())
+        );
+        let other = ms.replace(
+            "urn:ses-com:device:SatIPServer:1",
+            "urn:dial-multiscreen-org:service:dial:1",
+        );
         assert_eq!(classify(&other, "abc", 1, false), Action::Ignore);
         let clash = format!("{}DEVICEID.SES.COM: 1\r\n\r\n", ms.trim_end());
         assert_eq!(classify(&clash, "abc", 1, true), Action::ChangeDeviceId);
-        assert_eq!(classify(&clash, "abc", 1, false), Action::Reply(ST_SATIP.into()));
-        let notify = "NOTIFY * HTTP/1.1\r\nUSN: uuid:zzz::upnp:rootdevice\r\nDEVICEID.SES.COM: 1\r\n\r\n";
+        assert_eq!(
+            classify(&clash, "abc", 1, false),
+            Action::Reply(ST_SATIP.into())
+        );
+        let notify =
+            "NOTIFY * HTTP/1.1\r\nUSN: uuid:zzz::upnp:rootdevice\r\nDEVICEID.SES.COM: 1\r\n\r\n";
         assert_eq!(classify(notify, "abc", 1, false), Action::ConflictQuery);
         assert_eq!(classify(notify, "zzz", 1, false), Action::Ignore);
         assert_eq!(classify(notify, "abc", 2, false), Action::Ignore);

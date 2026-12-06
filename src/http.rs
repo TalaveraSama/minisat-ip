@@ -90,7 +90,12 @@ pub fn handle_connection(srv: Arc<Server>, stream: TcpStream) {
             return;
         }
         let path = req.path().to_string();
-        if !head && path == "/" && req.query().is_some_and(|q| q.contains("freq=") || q.contains("msys=")) {
+        if !head
+            && path == "/"
+            && req
+                .query()
+                .is_some_and(|q| q.contains("freq=") || q.contains("msys="))
+        {
             stream_ts(&srv, &req, rd, peer.ip());
             return;
         }
@@ -150,10 +155,7 @@ fn route(srv: &Server, req: &Request, path: &str, local: IpAddr) -> Response {
 fn static_file(srv: &Server, path: &str) -> Option<(&'static str, Vec<u8>)> {
     let root = srv.cfg.document_root.as_ref()?;
     let rel = Path::new(path.trim_start_matches('/'));
-    if rel
-        .components()
-        .any(|c| !matches!(c, Component::Normal(_)))
-    {
+    if rel.components().any(|c| !matches!(c, Component::Normal(_))) {
         return None;
     }
     let full = root.join(rel);
@@ -217,7 +219,8 @@ fn stream_ts(srv: &Arc<Server>, req: &Request, stream: TcpStream, client: IpAddr
             Ok(0) => break,
             Ok(_) => {}
             Err(e)
-                if e.kind() == io::ErrorKind::WouldBlock || e.kind() == io::ErrorKind::TimedOut => {}
+                if e.kind() == io::ErrorKind::WouldBlock || e.kind() == io::ErrorKind::TimedOut => {
+            }
             Err(_) => break,
         }
         if srv.shutdown.load(Relaxed) || !sink.is_alive() {

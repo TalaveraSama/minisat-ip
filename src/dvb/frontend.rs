@@ -145,7 +145,13 @@ pub fn cmd_uncommitted(d: &DiseqcConfig, posu: u32) -> DiseqcMasterCmd {
 }
 
 /// EN50494 (Unicable I) ODU_Channel_change. `if_mhz` is the LNB IF.
-pub fn cmd_unicable(d: &DiseqcConfig, if_mhz: u32, pos: u32, pol: bool, hiband: bool) -> DiseqcMasterCmd {
+pub fn cmd_unicable(
+    d: &DiseqcConfig,
+    if_mhz: u32,
+    pos: u32,
+    pol: bool,
+    hiband: bool,
+) -> DiseqcMasterCmd {
     let t = ((if_mhz + d.ufreq + 2) / 4).saturating_sub(350);
     let b3 = ((t & 0x300) >> 8)
         | (d.uslot << 5)
@@ -165,7 +171,13 @@ pub fn cmd_unicable(d: &DiseqcConfig, if_mhz: u32, pos: u32, pol: bool, hiband: 
 }
 
 /// EN50607 (JESS / Unicable II) channel change.
-pub fn cmd_jess(d: &DiseqcConfig, if_mhz: u32, pos: u32, pol: bool, hiband: bool) -> DiseqcMasterCmd {
+pub fn cmd_jess(
+    d: &DiseqcConfig,
+    if_mhz: u32,
+    pos: u32,
+    pol: bool,
+    hiband: bool,
+) -> DiseqcMasterCmd {
     let t = if_mhz.saturating_sub(100);
     let mut c = DiseqcMasterCmd {
         msg: [
@@ -252,8 +264,14 @@ impl Frontend {
         // SAFETY: plain-integer struct, all-zero is a valid value.
         let mut info: FrontendInfo = unsafe { std::mem::zeroed() };
         ioctl_ptr(self.fd(), FE_GET_INFO, &mut info)?;
-        let end = info.name.iter().position(|&b| b == 0).unwrap_or(info.name.len());
-        let name = String::from_utf8_lossy(&info.name[..end]).trim().to_string();
+        let end = info
+            .name
+            .iter()
+            .position(|&b| b == 0)
+            .unwrap_or(info.name.len());
+        let name = String::from_utf8_lossy(&info.name[..end])
+            .trim()
+            .to_string();
         Ok((name, info.fe_type, info.caps))
     }
 
@@ -314,7 +332,11 @@ impl Frontend {
             if let Err(e) = ioctl_ptr(self.fd(), FE_DISEQC_SEND_MASTER_CMD, &mut cmd) {
                 log_warn!("FE_DISEQC_SEND_MASTER_CMD {what} failed: {e}");
             }
-            ms(if i > 0 { d.after_repeated_cmd } else { d.after_cmd });
+            ms(if i > 0 {
+                d.after_repeated_cmd
+            } else {
+                d.after_cmd
+            });
         }
     }
 
@@ -431,7 +453,9 @@ impl Frontend {
         let mut add = |cmd: u32, v: u32| p.push(DtvProperty::new(cmd, v));
         let range = |lo: u32, hi: u32| {
             if f < lo || f > hi {
-                Err(TuneError::OutOfRange(format!("freq {f} kHz not in {lo}-{hi}")))
+                Err(TuneError::OutOfRange(format!(
+                    "freq {f} kHz not in {lo}-{hi}"
+                )))
             } else {
                 Ok(())
             }
@@ -473,7 +497,10 @@ impl Frontend {
             range(MIN_FRQ_DVBC, MAX_FRQ_DVBC)?;
             add(DTV_SYMBOL_RATE, tp.sr.unwrap_or(0));
             if let Some(plp) = tp.plp_isi {
-                add(DTV_STREAM_ID, (plp & 0xff) | ((tp.ds.unwrap_or(0) & 0xff) << 8));
+                add(
+                    DTV_STREAM_ID,
+                    (plp & 0xff) | ((tp.ds.unwrap_or(0) & 0xff) << 8),
+                );
             }
             f * 1000
         } else if s == sys::ATSC || s == sys::DVBC_ANNEX_B {

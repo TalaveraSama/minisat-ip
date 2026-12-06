@@ -67,13 +67,7 @@ extern "C" {
     pub fn poll(fds: *mut PollFd, nfds: c_ulong, timeout: c_int) -> c_int;
     pub fn socket(domain: c_int, ty: c_int, protocol: c_int) -> c_int;
     pub fn bind(fd: c_int, addr: *const SockAddrIn, len: u32) -> c_int;
-    pub fn setsockopt(
-        fd: c_int,
-        level: c_int,
-        name: c_int,
-        val: *const c_void,
-        len: u32,
-    ) -> c_int;
+    pub fn setsockopt(fd: c_int, level: c_int, name: c_int, val: *const c_void, len: u32) -> c_int;
     pub fn sendmmsg(fd: c_int, msgs: *mut MMsgHdr, vlen: c_uint, flags: c_int) -> c_int;
     pub fn daemon(nochdir: c_int, noclose: c_int) -> c_int;
     pub fn signal(signum: c_int, handler: usize) -> usize;
@@ -224,7 +218,12 @@ pub fn set_int_opt(fd: RawFd, level: c_int, name: c_int, val: c_int) -> io::Resu
 
 /// Sets the socket send buffer (best effort).
 pub fn set_send_buffer(fd: RawFd, bytes: usize) {
-    let _ = set_int_opt(fd, SOL_SOCKET, SO_SNDBUF, bytes.min(i32::MAX as usize) as c_int);
+    let _ = set_int_opt(
+        fd,
+        SOL_SOCKET,
+        SO_SNDBUF,
+        bytes.min(i32::MAX as usize) as c_int,
+    );
 }
 
 /// Marks outgoing packets with a DSCP class (EF = 46 for RTP).

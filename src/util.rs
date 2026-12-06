@@ -236,6 +236,9 @@ mod tests {
         assert_eq!(json_escape("a\"b\\c\n"), "a\\\"b\\\\c\\n");
         assert_eq!(xml_escape("<a&b>"), "&lt;a&amp;b&gt;");
         assert!(starts_with_ci("Session: 1", "session:"));
-        assert_eq!(find_ci("xx DEVICEID.SES.COM: 3", "deviceid.ses.com:"), Some(3));
+        assert_eq!(
+            find_ci("xx DEVICEID.SES.COM: 3", "deviceid.ses.com:"),
+            Some(3)
+        );
     }
 }

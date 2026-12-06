@@ -1,0 +1,37 @@
+== rustc
+rustc 1.100.1 (20ddd0171 2026-11-25)
+== fmt
+== build
+[1m[92m   Compiling[0m minisatip-rs v0.1.0 (/home/runner/work/minisat-ip/minisat-ip)
+[1m[91merror[E0080][0m[1m: evaluation panicked: assertion failed: size_of::<DtvProperty>() == 28 + DTV_U_SIZE[0m
+   [1m[94m--> [0msrc/dvb/api.rs:174:15
+    [1m[94m|[0m
+[1m[94m174[0m [1m[94m|[0m const _: () = assert!(size_of::<DtvProperty>() == 28 + DTV_U_SIZE);
+    [1m[94m|[0m               [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m [1m[91mevaluation of `dvb::api::_` failed here[0m
+
+[1mFor more information about this error, try `rustc --explain E0080`.[0m
+[1m[91merror[0m: could not compile `minisatip-rs` (lib) due to 1 previous error
+== test
+[1m[92m   Compiling[0m minisatip-rs v0.1.0 (/home/runner/work/minisat-ip/minisat-ip)
+[1m[91merror[E0080][0m[1m: evaluation panicked: assertion failed: size_of::<DtvProperty>() == 28 + DTV_U_SIZE[0m
+   [1m[94m--> [0msrc/dvb/api.rs:174:15
+    [1m[94m|[0m
+[1m[94m174[0m [1m[94m|[0m const _: () = assert!(size_of::<DtvProperty>() == 28 + DTV_U_SIZE);
+    [1m[94m|[0m               [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m [1m[91mevaluation of `dvb::api::_` failed here[0m
+
+[1mFor more information about this error, try `rustc --explain E0080`.[0m
+[1m[91merror[0m: could not compile `minisatip-rs` (lib) due to 1 previous error
+[1m[33mwarning[0m: build failed, waiting for other jobs to finish...
+[1m[91merror[0m: could not compile `minisatip-rs` (lib test) due to 1 previous error
+== clippy
+[1m[92m    Checking[0m minisatip-rs v0.1.0 (/home/runner/work/minisat-ip/minisat-ip)
+[1m[91merror[E0080][0m[1m: evaluation panicked: assertion failed: size_of::<DtvProperty>() == 28 + DTV_U_SIZE[0m
+   [1m[94m--> [0msrc/dvb/api.rs:174:15
+    [1m[94m|[0m
+[1m[94m174[0m [1m[94m|[0m const _: () = assert!(size_of::<DtvProperty>() == 28 + DTV_U_SIZE);
+    [1m[94m|[0m               [1m[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m [1m[91mevaluation of `dvb::api::_` failed here[0m
+
+[1mFor more information about this error, try `rustc --explain E0080`.[0m
+[1m[91merror[0m: could not compile `minisatip-rs` (lib) due to 1 previous error
+[1m[33mwarning[0m: build failed, waiting for other jobs to finish...
+[1m[91merror[0m: could not compile `minisatip-rs` (lib test) due to 1 previous error

@@ -413,7 +413,11 @@ impl Server {
             return Ok((UdpSocket::bind(any)?, UdpSocket::bind(any)?));
         }
         let base = self.cfg.start_rtp as usize;
-        let tries = if base == 0 { 0 } else { self.cfg.max_streams * 2 };
+        let tries = if base == 0 {
+            0
+        } else {
+            self.cfg.max_streams * 2
+        };
         for k in 0..tries {
             let p = base + ((id + k) % (self.cfg.max_streams * 2)) * 2;
             if p + 1 > u16::MAX as usize {
@@ -611,8 +615,7 @@ impl Server {
             return Err(ClientError::with(503, "No-More: frontends"));
         };
         let ad = &self.adapters[a];
-        let needs_tune =
-            !st.ctl[a].open || !st.ctl[a].tp.as_ref().is_some_and(|t| t.same_mux(&tp));
+        let needs_tune = !st.ctl[a].open || !st.ctl[a].tp.as_ref().is_some_and(|t| t.same_mux(&tp));
         if needs_tune {
             if let Err(e) = st.ctl[a].tune(ad, &self.cfg, &tp) {
                 if st.ctl[a].users.is_empty() {
@@ -723,7 +726,12 @@ impl Server {
     }
 
     /// SDP for DESCRIBE: one session's stream, or all streams.
-    pub fn sdp(&self, session: Option<u32>, stream_id: Option<usize>, local: IpAddr) -> Option<String> {
+    pub fn sdp(
+        &self,
+        session: Option<u32>,
+        stream_id: Option<usize>,
+        local: IpAddr,
+    ) -> Option<String> {
         let st = lock(&self.state);
         let n = self.tuner_counts();
         let sess = session.unwrap_or(0);
@@ -751,7 +759,11 @@ impl Server {
                 Some(a) => (a as u32 + 1, self.adapters[a].signal_level()),
                 None => (0, SignalLevel::UNKNOWN),
             };
-            let port = st.dest.filter(|d| d.ip().is_multicast()).map(|d| d.port()).unwrap_or(0);
+            let port = st
+                .dest
+                .filter(|d| d.ip().is_multicast())
+                .map(|d| d.port())
+                .unwrap_or(0);
             let _ = write!(
                 s,
                 "m=video {port} RTP/AVP 33\r\nc=IN IP4 {}\r\na=control:stream={}\r\na=fmtp:33 {}\r\na={}\r\n",
@@ -894,7 +906,12 @@ mod tests {
             boot_id: 1,
             device_id: AtomicU32::new(1),
         };
-        let srv = Server::new(Arc::new(cfg), adapters, id, Arc::new(AtomicBool::new(false)));
+        let srv = Server::new(
+            Arc::new(cfg),
+            adapters,
+            id,
+            Arc::new(AtomicBool::new(false)),
+        );
         (srv, paths)
     }
 
@@ -927,7 +944,12 @@ mod tests {
         assert!(a.transport.contains("client_port=40000-40001"));
         srv.play(a.session, None).unwrap();
         // Same mux shares the tuner.
-        let b = setup(&srv, "src=1&freq=11494&pol=h&msys=dvbs2&sr=22000&pids=2", 40002).unwrap();
+        let b = setup(
+            &srv,
+            "src=1&freq=11494&pol=h&msys=dvbs2&sr=22000&pids=2",
+            40002,
+        )
+        .unwrap();
         srv.play(b.session, None).unwrap();
         assert_eq!(srv.adapters[0].subscriber_count(), 2);
         // Other mux: no free tuner.
@@ -946,7 +968,9 @@ mod tests {
         assert_eq!(srv.teardown(a.session).err().unwrap().code, 454);
         let json = srv.state_json();
         assert!(json.contains("\"streams\":["));
-        let sdp = srv.sdp(Some(c.session), None, IpAddr::V4(Ipv4Addr::LOCALHOST)).unwrap();
+        let sdp = srv
+            .sdp(Some(c.session), None, IpAddr::V4(Ipv4Addr::LOCALHOST))
+            .unwrap();
         assert!(sdp.contains("s=SatIPServer:1 1,0,0"));
         assert!(sdp.contains("a=fmtp:33 ver=1.0;src=1;tuner=1,"));
         assert!(sdp.contains("a=sendonly"));
@@ -984,11 +1008,18 @@ mod tests {
     fn delivers_rtp_from_virtual_tuner() {
         let (srv, paths) = server_with_virtual(1);
         let shutdown = srv.shutdown.clone();
-        let reader = srv.adapters[0].spawn_reader(&srv.cfg, shutdown.clone()).unwrap();
+        let reader = srv.adapters[0]
+            .spawn_reader(&srv.cfg, shutdown.clone())
+            .unwrap();
         let rx = UdpSocket::bind("127.0.0.1:0").unwrap();
         rx.set_read_timeout(Some(Duration::from_secs(5))).unwrap();
         let port = rx.local_addr().unwrap().port();
-        let a = setup(&srv, "src=1&freq=11494&pol=h&msys=dvbs2&sr=22000&pids=1", port).unwrap();
+        let a = setup(
+            &srv,
+            "src=1&freq=11494&pol=h&msys=dvbs2&sr=22000&pids=1",
+            port,
+        )
+        .unwrap();
         srv.play(a.session, None).unwrap().output.activate();
         let mut buf = [0u8; 2048];
         let n = rx.recv(&mut buf).unwrap();

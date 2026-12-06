@@ -161,7 +161,9 @@ fn main() {
     }
 
     let Some(rtsp_l) = listen(&cfg, cfg.rtsp_port, "RTSP") else {
-        log_error!("RTSP port unavailable (port 554 needs root or CAP_NET_BIND_SERVICE; try -y 8554)");
+        log_error!(
+            "RTSP port unavailable (port 554 needs root or CAP_NET_BIND_SERVICE; try -y 8554)"
+        );
         std::process::exit(1);
     };
     let s = srv.clone();

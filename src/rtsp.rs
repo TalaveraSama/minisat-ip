@@ -65,9 +65,10 @@ pub fn handle_connection(srv: Arc<Server>, stream: TcpStream) {
         .map(|a| a.ip())
         .unwrap_or(IpAddr::from([0, 0, 0, 0]));
     let conn = srv.connection_id();
-    let writer = match stream.try_clone().and_then(|w| {
-        TcpSink::spawn(w, format!("rtsp-w{conn}"), srv.cfg.tcp_queue)
-    }) {
+    let writer = match stream
+        .try_clone()
+        .and_then(|w| TcpSink::spawn(w, format!("rtsp-w{conn}"), srv.cfg.tcp_queue))
+    {
         Ok(s) => s,
         Err(e) => {
             log_error!("rtsp: {e}");
@@ -126,7 +127,11 @@ pub fn handle_request(
     let cseq = req.cseq();
     let mut session = req.session();
     let proto = "RTSP/1.0";
-    let host = format!("{}:{}", host_for_url(canonical_ip(local)), srv.cfg.rtsp_port);
+    let host = format!(
+        "{}:{}",
+        host_for_url(canonical_ip(local)),
+        srv.cfg.rtsp_port
+    );
     let resp = match req.method.as_str() {
         "OPTIONS" => {
             if session.is_some_and(|s| !srv.touch(s)) {

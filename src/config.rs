@@ -147,20 +147,23 @@ impl Config {
         let mut cfg = Config::default();
         let mut it = args.into_iter().skip(1).peekable();
         while let Some(arg) = it.next() {
-            let (name, inline): (String, Option<String>) = if let Some(long) = arg.strip_prefix("--")
-            {
-                match long.split_once('=') {
-                    Some((n, v)) => (n.to_string(), Some(v.to_string())),
-                    None => (long.to_string(), None),
-                }
-            } else if let Some(short) = arg.strip_prefix('-') {
-                let mut ch = short.chars();
-                let c = ch.next().ok_or("empty option")?;
-                let rest: String = ch.collect();
-                (c.to_string(), if rest.is_empty() { None } else { Some(rest) })
-            } else {
-                return Err(format!("unexpected argument '{arg}'"));
-            };
+            let (name, inline): (String, Option<String>) =
+                if let Some(long) = arg.strip_prefix("--") {
+                    match long.split_once('=') {
+                        Some((n, v)) => (n.to_string(), Some(v.to_string())),
+                        None => (long.to_string(), None),
+                    }
+                } else if let Some(short) = arg.strip_prefix('-') {
+                    let mut ch = short.chars();
+                    let c = ch.next().ok_or("empty option")?;
+                    let rest: String = ch.collect();
+                    (
+                        c.to_string(),
+                        if rest.is_empty() { None } else { Some(rest) },
+                    )
+                } else {
+                    return Err(format!("unexpected argument '{arg}'"));
+                };
             let takes_value = !matches!(
                 name.as_str(),
                 "f" | "foreground"
@@ -178,7 +181,8 @@ impl Config {
                 if let Some(v) = inline.clone() {
                     return Ok(v);
                 }
-                it.next().ok_or_else(|| format!("option '{name}' needs a value"))
+                it.next()
+                    .ok_or_else(|| format!("option '{name}' needs a value"))
             };
             if !takes_value && inline.is_some() && name.len() == 1 {
                 return Err(format!("option '-{name}' does not take a value"));
@@ -215,13 +219,16 @@ impl Config {
                 "w" | "http-host" => cfg.http_host = Some(value()?),
                 "r" | "remote-rtp" => {
                     let v = value()?;
-                    cfg.remote_rtp =
-                        Some(v.parse().map_err(|_| format!("invalid --remote-rtp '{v}'"))?);
+                    cfg.remote_rtp = Some(
+                        v.parse()
+                            .map_err(|_| format!("invalid --remote-rtp '{v}'"))?,
+                    );
                 }
                 "D" | "device-id" => {
                     cfg.device_id = parse_int(&value()?)
                         .filter(|v| (1..=255).contains(v))
-                        .ok_or("device id must be 1-255")? as u32
+                        .ok_or("device id must be 1-255")?
+                        as u32
                 }
                 "I" | "name-app" => cfg.name = value()?,
                 "X" | "xml" => cfg.xml_path = value()?.trim_start_matches('/').to_string(),
@@ -495,7 +502,14 @@ mod tests {
 
     #[test]
     fn lnb_and_diseqc() {
-        let c = parse(&["-L", "*:10750-0-0", "-L", "1:9750-10600-11700", "-d", "0:*@2-1"]);
+        let c = parse(&[
+            "-L",
+            "*:10750-0-0",
+            "-L",
+            "1:9750-10600-11700",
+            "-d",
+            "0:*@2-1",
+        ]);
         assert_eq!(c.diseqc_default.lnb_low, 10_750_000);
         assert_eq!(c.diseqc_for(1).lnb_switch, 11_700_000);
         let d0 = c.diseqc_for(0);

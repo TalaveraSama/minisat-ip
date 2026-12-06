@@ -46,7 +46,10 @@ impl Request {
     /// Path of the URI without scheme/host and query.
     pub fn path(&self) -> &str {
         let mut u = self.uri.as_str();
-        if let Some(rest) = u.strip_prefix("rtsp://").or_else(|| u.strip_prefix("http://")) {
+        if let Some(rest) = u
+            .strip_prefix("rtsp://")
+            .or_else(|| u.strip_prefix("http://"))
+        {
             u = rest.find('/').map(|i| &rest[i..]).unwrap_or("/");
         }
         u.split('?').next().unwrap_or("/")
@@ -56,7 +59,10 @@ impl Request {
     pub fn stream_id(&self) -> Option<usize> {
         let p = self.path();
         let i = find_ci(p, "stream=")?;
-        let digits: String = p[i + 7..].chars().take_while(|c| c.is_ascii_digit()).collect();
+        let digits: String = p[i + 7..]
+            .chars()
+            .take_while(|c| c.is_ascii_digit())
+            .collect();
         digits.parse().ok()
     }
 
@@ -94,7 +100,10 @@ pub fn parse(buf: &[u8]) -> Parsed {
         };
     }
     // Skip stray CR/LF between requests.
-    let skip = buf.iter().take_while(|b| **b == b'\r' || **b == b'\n').count();
+    let skip = buf
+        .iter()
+        .take_while(|b| **b == b'\r' || **b == b'\n')
+        .count();
     if skip > 0 {
         return Parsed::Invalid(skip);
     }
@@ -377,7 +386,8 @@ mod tests {
 
     #[test]
     fn stream_and_session() {
-        let raw = b"PLAY rtsp://h/stream=3?addpids=18 RTSP/1.0\r\nSession: 0123456789;timeout=60\r\n\r\n";
+        let raw =
+            b"PLAY rtsp://h/stream=3?addpids=18 RTSP/1.0\r\nSession: 0123456789;timeout=60\r\n\r\n";
         let Parsed::Request(r, _) = parse(raw) else {
             panic!()
         };
@@ -432,8 +442,8 @@ mod tests {
         let s = String::from_utf8(Response::new(454).render("RTSP/1.0", Some(1), Some(5), false))
             .unwrap();
         assert!(!s.contains("Session:"));
-        let s = String::from_utf8(Response::new(501).render("RTSP/1.0", None, None, false))
-            .unwrap();
+        let s =
+            String::from_utf8(Response::new(501).render("RTSP/1.0", None, None, false)).unwrap();
         assert!(s.contains("Public: OPTIONS"));
         assert!(!s.contains("Date:"));
         assert_eq!(status_text(777), (503, "Service Unavailable"));

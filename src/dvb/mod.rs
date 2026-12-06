@@ -94,8 +94,7 @@ pub static DELSYS: EnumMap = EnumMap(&[
     ("dvbc2", sys::DVBC2),
 ]);
 
-pub static POLARIZATION: EnumMap =
-    EnumMap(&[("none", 0), ("v", 1), ("h", 2), ("r", 3), ("l", 4)]);
+pub static POLARIZATION: EnumMap = EnumMap(&[("none", 0), ("v", 1), ("h", 2), ("r", 3), ("l", 4)]);
 
 pub static ROLLOFF: EnumMap = EnumMap(&[
     ("0.35", 0),
