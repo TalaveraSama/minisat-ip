@@ -6,6 +6,8 @@ on:
     branches: ['arena/**']
 permissions:
   contents: write
+env:
+  CARGO_TERM_COLOR: never
 jobs:
   feedback:
     if: github.actor != 'github-actions[bot]'

@@ -171,7 +171,7 @@ pub const DMX_STOP: u32 = io(b'o', 42);
 pub const DMX_SET_PES_FILTER: u32 = iow(b'o', 44, size_of::<DmxPesFilterParams>());
 pub const DMX_SET_BUFFER_SIZE: u32 = io(b'o', 45);
 
-const _: () = assert!(size_of::<DtvProperty>() == 28 + DTV_U_SIZE);
+const _: () = assert!(size_of::<DtvProperty>() == 20 + DTV_U_SIZE);
 const _: () = assert!(size_of::<FrontendInfo>() == 168);
 const _: () = assert!(size_of::<DiseqcMasterCmd>() == 7);
 const _: () = assert!(size_of::<DmxPesFilterParams>() == 20);
