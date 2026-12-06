@@ -2,5 +2,12 @@
 name = "minisatip-rs"
 version = "0.1.0"
 edition = "2021"
+description = "SAT>IP server for Linux DVB adapters (Rust rewrite of minisatip)"
+license = "GPL-2.0-or-later"
+rust-version = "1.88"
+
+[profile.release]
+lto = true
+codegen-units = 1
 
 [dependencies]
