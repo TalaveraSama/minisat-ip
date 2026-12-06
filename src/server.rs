@@ -379,6 +379,8 @@ impl Server {
                 let (rtp, rtcp) = self.bind_rtp_pair(id, ip)?;
                 rtp.connect(dest)?;
                 rtcp.connect(SocketAddr::new(ip, port.wrapping_add(1)))?;
+                // Never let a slow network stall the shared adapter reader.
+                rtp.set_nonblocking(true)?;
                 rtcp.set_nonblocking(true)?;
                 if *multicast {
                     rtp.set_multicast_ttl_v4((*ttl).max(1))?;
