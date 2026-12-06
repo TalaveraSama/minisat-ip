@@ -43,7 +43,17 @@ fn bench_filter_and_packetize() {
         for _ in 0..iters {
             out.clear();
             bounds.clear();
-            ts += packetize(&data, pids, UDP_MAX_TS, &seq, 0, 1, false, &mut out, &mut bounds);
+            ts += packetize(
+                &data,
+                pids,
+                UDP_MAX_TS,
+                &seq,
+                0,
+                1,
+                false,
+                &mut out,
+                &mut bounds,
+            );
         }
         let s = t.elapsed().as_secs_f64();
         println!(
@@ -75,7 +85,17 @@ fn bench_udp_send() {
     let all = PidSet::from_pids(&[8192u16].into_iter().collect());
     let seq = AtomicU16::new(0);
     let (mut out, mut bounds) = (Vec::new(), Vec::new());
-    packetize(&data, &all, UDP_MAX_TS, &seq, 0, 1, false, &mut out, &mut bounds);
+    packetize(
+        &data,
+        &all,
+        UDP_MAX_TS,
+        &seq,
+        0,
+        1,
+        false,
+        &mut out,
+        &mut bounds,
+    );
     let drain = |rx: &UdpSocket| {
         let mut b = [0u8; 2048];
         while rx.recv(&mut b).is_ok() {}

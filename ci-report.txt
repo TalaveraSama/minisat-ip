@@ -2,43 +2,43 @@
 rustc 1.100.1 (20ddd0171 2026-11-25)
 == fmt
 == build
-    Finished `release` profile [optimized] target(s) in 2.80s
+    Finished `release` profile [optimized] target(s) in 4.29s
 == test
    Compiling minisatip-rs v0.1.0 (/home/runner/work/minisat-ip/minisat-ip)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.27s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.85s
      Running unittests src/lib.rs (target/debug/build/minisatip-rs/b32c02ac0f1dfb80/out/minisatip_rs-b32c02ac0f1dfb80)
 
 running 39 tests
-[06/12 20:15:32.988 server::tests::allocation_sharing_and_exhaustion]: stream 0: new session 0927958369 from 127.0.0.1
-[06/12 20:15:32.988 server::tests::allocation_sharing_and_exhaustion]: virtual adapter 0 opened (/tmp/minisatip-rs-test-2486-208540572-0.ts)
-[06/12 20:15:32.988 server::tests::allocation_sharing_and_exhaustion]: stream 0: play on adapter 0 dvbs2 11494MHz pol=h sr=22000 src=1 pids=0,1
-[06/12 20:15:32.988 server::tests::allocation_sharing_and_exhaustion]: stream 1: new session 0067776364 from 127.0.0.1
-[06/12 20:15:32.988 server::tests::allocation_sharing_and_exhaustion]: stream 1: play on adapter 0 dvbs2 11494MHz pol=h sr=22000 src=1 pids=2
-[06/12 20:15:32.988 server::tests::allocation_sharing_and_exhaustion]: stream 2: new session 0295365909 from 127.0.0.1
-[06/12 20:15:32.988 server::tests::allocation_sharing_and_exhaustion]: stream 3: new session 0743773716 from 127.0.0.1
-[06/12 20:15:32.988 server::tests::delivers_rtp_from_virtual_tuner]: stream 0: new session 0135093014 from 127.0.0.1
-[06/12 20:15:32.988 server::tests::allocation_sharing_and_exhaustion]: stream 0: session 0927958369 ended (teardown)
-[06/12 20:15:32.988 server::tests::allocation_sharing_and_exhaustion]: stream 1: session 0067776364 ended (teardown)
-[06/12 20:15:32.988 server::tests::allocation_sharing_and_exhaustion]: stream 2: play on adapter 0 dvbs2 12188MHz pol=h sr=27500 src=1 pids=0
-[06/12 20:15:32.988 server::tests::delivers_rtp_from_virtual_tuner]: virtual adapter 0 opened (/tmp/minisatip-rs-test-2486-2990460285-0.ts)
-[06/12 20:15:32.988 server::tests::delivers_rtp_from_virtual_tuner]: stream 0: play on adapter 0 dvbs2 11494MHz pol=h sr=22000 src=1 pids=1
-[06/12 20:15:32.988 server::tests::allocation_sharing_and_exhaustion]: stream 2: session 0295365909 ended (shutdown)
-[06/12 20:15:32.988 server::tests::allocation_sharing_and_exhaustion]: stream 3: session 0743773716 ended (shutdown)
-[06/12 20:15:32.988 server::tests::allocation_sharing_and_exhaustion]: adapter 0 closed
-[06/12 20:15:32.989 server::tests::retune_single_user_and_pid_change]: stream 0: new session 0411914624 from 127.0.0.1
-[06/12 20:15:32.989 server::tests::retune_single_user_and_pid_change]: virtual adapter 0 opened (/tmp/minisatip-rs-test-2486-230200088-0.ts)
-[06/12 20:15:32.989 server::tests::retune_single_user_and_pid_change]: stream 0: play on adapter 0 dvbs2 11494MHz pol=h sr=22000 src=1 pids=0,1
-[06/12 20:15:32.989 server::tests::retune_single_user_and_pid_change]: stream 0: play on adapter 0 dvbs2 12188MHz pol=h sr=27500 src=1 pids=0
-[06/12 20:15:32.989 server::tests::retune_single_user_and_pid_change]: stream 0: play on adapter 0 dvbs2 12188MHz pol=h sr=27500 src=1 pids=0,5
-[06/12 20:15:32.989 server::tests::retune_single_user_and_pid_change]: stream 1: new session 0286866585 from 127.0.0.1
-[06/12 20:15:32.989 server::tests::retune_single_user_and_pid_change]: virtual adapter 1 opened (/tmp/minisatip-rs-test-2486-268380281-1.ts)
-[06/12 20:15:32.989 server::tests::retune_single_user_and_pid_change]: stream 1: play on adapter 1 dvbs2 11494MHz pol=h sr=22000 src=1 pids=0,1
-[06/12 20:15:32.989 server::tests::retune_single_user_and_pid_change]: stream 0: session 0411914624 ended (shutdown)
-[06/12 20:15:32.989 server::tests::retune_single_user_and_pid_change]: stream 1: session 0286866585 ended (shutdown)
-[06/12 20:15:32.989 server::tests::retune_single_user_and_pid_change]: adapter 0 closed
-[06/12 20:15:32.989 server::tests::retune_single_user_and_pid_change]: adapter 1 closed
-[06/12 20:15:33.013 server::tests::delivers_rtp_from_virtual_tuner]: stream 0: session 0135093014 ended (shutdown)
-[06/12 20:15:33.013 server::tests::delivers_rtp_from_virtual_tuner]: adapter 0 closed
+[06/12 20:18:13.474 server::tests::allocation_sharing_and_exhaustion]: stream 0: new session 0493490589 from 127.0.0.1
+[06/12 20:18:13.474 server::tests::delivers_rtp_from_virtual_tuner]: stream 0: new session 0335679530 from 127.0.0.1
+[06/12 20:18:13.474 server::tests::allocation_sharing_and_exhaustion]: virtual adapter 0 opened (/tmp/minisatip-rs-test-3310-2798004242-0.ts)
+[06/12 20:18:13.474 server::tests::allocation_sharing_and_exhaustion]: stream 0: play on adapter 0 dvbs2 11494MHz pol=h sr=22000 src=1 pids=0,1
+[06/12 20:18:13.474 server::tests::allocation_sharing_and_exhaustion]: stream 1: new session 0185108753 from 127.0.0.1
+[06/12 20:18:13.474 server::tests::allocation_sharing_and_exhaustion]: stream 1: play on adapter 0 dvbs2 11494MHz pol=h sr=22000 src=1 pids=2
+[06/12 20:18:13.474 server::tests::allocation_sharing_and_exhaustion]: stream 2: new session 0291333934 from 127.0.0.1
+[06/12 20:18:13.474 server::tests::delivers_rtp_from_virtual_tuner]: virtual adapter 0 opened (/tmp/minisatip-rs-test-3310-2859928359-0.ts)
+[06/12 20:18:13.475 server::tests::allocation_sharing_and_exhaustion]: stream 3: new session 0836567407 from 127.0.0.1
+[06/12 20:18:13.475 server::tests::delivers_rtp_from_virtual_tuner]: stream 0: play on adapter 0 dvbs2 11494MHz pol=h sr=22000 src=1 pids=1
+[06/12 20:18:13.475 server::tests::allocation_sharing_and_exhaustion]: stream 0: session 0493490589 ended (teardown)
+[06/12 20:18:13.475 server::tests::allocation_sharing_and_exhaustion]: stream 1: session 0185108753 ended (teardown)
+[06/12 20:18:13.475 server::tests::allocation_sharing_and_exhaustion]: stream 2: play on adapter 0 dvbs2 12188MHz pol=h sr=27500 src=1 pids=0
+[06/12 20:18:13.475 server::tests::allocation_sharing_and_exhaustion]: stream 2: session 0291333934 ended (shutdown)
+[06/12 20:18:13.475 server::tests::allocation_sharing_and_exhaustion]: stream 3: session 0836567407 ended (shutdown)
+[06/12 20:18:13.475 server::tests::allocation_sharing_and_exhaustion]: adapter 0 closed
+[06/12 20:18:13.475 server::tests::retune_single_user_and_pid_change]: stream 0: new session 0021003153 from 127.0.0.1
+[06/12 20:18:13.475 server::tests::retune_single_user_and_pid_change]: virtual adapter 0 opened (/tmp/minisatip-rs-test-3310-1486927449-0.ts)
+[06/12 20:18:13.475 server::tests::retune_single_user_and_pid_change]: stream 0: play on adapter 0 dvbs2 11494MHz pol=h sr=22000 src=1 pids=0,1
+[06/12 20:18:13.475 server::tests::retune_single_user_and_pid_change]: stream 0: play on adapter 0 dvbs2 12188MHz pol=h sr=27500 src=1 pids=0
+[06/12 20:18:13.475 server::tests::retune_single_user_and_pid_change]: stream 0: play on adapter 0 dvbs2 12188MHz pol=h sr=27500 src=1 pids=0,5
+[06/12 20:18:13.475 server::tests::retune_single_user_and_pid_change]: stream 1: new session 0107298253 from 127.0.0.1
+[06/12 20:18:13.476 server::tests::retune_single_user_and_pid_change]: virtual adapter 1 opened (/tmp/minisatip-rs-test-3310-3759906240-1.ts)
+[06/12 20:18:13.476 server::tests::retune_single_user_and_pid_change]: stream 1: play on adapter 1 dvbs2 11494MHz pol=h sr=22000 src=1 pids=0,1
+[06/12 20:18:13.476 server::tests::retune_single_user_and_pid_change]: stream 0: session 0021003153 ended (shutdown)
+[06/12 20:18:13.476 server::tests::retune_single_user_and_pid_change]: stream 1: session 0107298253 ended (shutdown)
+[06/12 20:18:13.476 server::tests::retune_single_user_and_pid_change]: adapter 0 closed
+[06/12 20:18:13.476 server::tests::retune_single_user_and_pid_change]: adapter 1 closed
+[06/12 20:18:13.500 server::tests::delivers_rtp_from_virtual_tuner]: stream 0: session 0335679530 ended (shutdown)
+[06/12 20:18:13.500 server::tests::delivers_rtp_from_virtual_tuner]: adapter 0 closed
 
 test result: ok. 39 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
 
@@ -48,29 +48,37 @@ running 1 test
 
 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
+     Running tests/bench.rs (target/debug/build/minisatip-rs/db3cec3dc9aeccad/out/bench-db3cec3dc9aeccad)
+
+running 2 tests
+test bench_filter_and_packetize ... ignored
+test bench_udp_send ... ignored
+
+test result: ok. 0 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
      Running tests/e2e.rs (target/debug/build/minisatip-rs/fefda922469549e6/out/e2e-fefda922469549e6)
 
 running 1 test
-[06/12 20:15:33.020 main]: minisatip-rs 0.1.0 starting (pid 2531)
-[06/12 20:15:33.020 main]: adapter 0: virtual tuner /tmp/minisatip-rs-e2e-2529/mux.ts @ 20000000 bit/s
-[06/12 20:15:33.020 main]: RTSP listening on 127.0.0.1:43779
-[06/12 20:15:33.020 main]: HTTP listening on 127.0.0.1:34599
-[06/12 20:15:33.110 rtsp:127.0.0.1:50886]: stream 0: new session 0008921330 from 127.0.0.1
-[06/12 20:15:33.151 rtsp:127.0.0.1:50886]: virtual adapter 0 opened (/tmp/minisatip-rs-e2e-2529/mux.ts)
-[06/12 20:15:33.151 rtsp:127.0.0.1:50886]: stream 0: play on adapter 0 dvbs2 11494MHz pol=h sr=22000 src=1 pids=1
-[06/12 20:15:33.289 rtsp:127.0.0.1:50886]: stream 1: new session 0221490484 from 127.0.0.1
-[06/12 20:15:33.372 rtsp:127.0.0.1:50886]: stream 1: session 0221490484 ended (teardown)
-[06/12 20:15:33.373 rtsp:127.0.0.1:50890]: stream 1: new session 0093312796 from 127.0.0.1
-[06/12 20:15:33.413 rtsp:127.0.0.1:50890]: stream 1: play on adapter 0 dvbs2 11494MHz pol=h sr=22000 src=1 pids=2
-[06/12 20:15:33.487 http:127.0.0.1:53774]: stream 2: HTTP stream to 127.0.0.1: dvbs2 11494MHz pol=h sr=22000 src=1 pids=0,3
-[06/12 20:15:33.553 rtsp:127.0.0.1:50886]: stream 0: session 0008921330 ended (teardown)
-[06/12 20:15:33.620 main]: shutting down
-[06/12 20:15:33.620 main]: stream 1: session 0093312796 ended (shutdown)
-[06/12 20:15:33.620 main]: stream 2: session 0944027016 ended (shutdown)
-[06/12 20:15:33.620 main]: adapter 0 closed
-[06/12 20:15:33.624 main]: exit OK
+[06/12 20:18:13.509 main]: minisatip-rs 0.1.0 starting (pid 3356)
+[06/12 20:18:13.509 main]: adapter 0: virtual tuner /tmp/minisatip-rs-e2e-3354/mux.ts @ 20000000 bit/s
+[06/12 20:18:13.509 main]: RTSP listening on 127.0.0.1:41283
+[06/12 20:18:13.509 main]: HTTP listening on 127.0.0.1:42033
+[06/12 20:18:13.601 rtsp:127.0.0.1:32950]: stream 0: new session 0517096346 from 127.0.0.1
+[06/12 20:18:13.642 rtsp:127.0.0.1:32950]: virtual adapter 0 opened (/tmp/minisatip-rs-e2e-3354/mux.ts)
+[06/12 20:18:13.642 rtsp:127.0.0.1:32950]: stream 0: play on adapter 0 dvbs2 11494MHz pol=h sr=22000 src=1 pids=1
+[06/12 20:18:13.780 rtsp:127.0.0.1:32950]: stream 1: new session 0431651136 from 127.0.0.1
+[06/12 20:18:13.861 rtsp:127.0.0.1:32950]: stream 1: session 0431651136 ended (teardown)
+[06/12 20:18:13.862 rtsp:127.0.0.1:32966]: stream 1: new session 0660871419 from 127.0.0.1
+[06/12 20:18:13.903 rtsp:127.0.0.1:32966]: stream 1: play on adapter 0 dvbs2 11494MHz pol=h sr=22000 src=1 pids=2
+[06/12 20:18:13.954 http:127.0.0.1:37820]: stream 2: HTTP stream to 127.0.0.1: dvbs2 11494MHz pol=h sr=22000 src=1 pids=0,3
+[06/12 20:18:14.019 rtsp:127.0.0.1:32950]: stream 0: session 0517096346 ended (teardown)
+[06/12 20:18:14.110 main]: shutting down
+[06/12 20:18:14.110 main]: stream 1: session 0660871419 ended (shutdown)
+[06/12 20:18:14.110 main]: stream 2: session 0915580174 ended (shutdown)
+[06/12 20:18:14.110 main]: adapter 0 closed
+[06/12 20:18:14.111 main]: exit OK
 
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.63s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.61s
 
    Doc-tests minisatip_rs
 
@@ -78,6 +86,14 @@ running 0 tests
 
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
+== bench
+packetize RTP (4 of 64 pids): input 789836 Mbit/s, 32.9 M TS packets/s
+filter HTTP   (4 of 64 pids): input 817841 Mbit/s
+packetize RTP (all pids): input 239598 Mbit/s, 159.3 M TS packets/s
+filter HTTP   (all pids): input 384728 Mbit/s
+test bench_filter_and_packetize ... ok
+UDP batched (sendmmsg): 250 k datagrams/s; one send() per datagram: 231 k datagrams/s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.07s
 == clippy
     Checking minisatip-rs v0.1.0 (/home/runner/work/minisat-ip/minisat-ip)
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.10s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.60s
