@@ -1,0 +1,76 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag del release (p. ej. v0.2.0)'
+        required: true
+permissions:
+  contents: write
+env:
+  CARGO_TERM_COLOR: always
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - arch: x86_64
+            target: x86_64-unknown-linux-musl
+            runner: ubuntu-latest
+          - arch: aarch64
+            target: aarch64-unknown-linux-musl
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - name: Test (${{ matrix.target }})
+        run: cargo test --locked --target ${{ matrix.target }}
+      - name: Build static binary
+        run: |
+          cargo build --release --locked --target ${{ matrix.target }}
+          BIN=target/${{ matrix.target }}/release/minisatip-rs
+          file "$BIN"
+          strip "$BIN"
+          "$BIN" --version
+      - name: Package
+        run: |
+          NAME=minisatip-rs-${{ matrix.arch }}-linux
+          mkdir -p dist/pkg
+          cp target/${{ matrix.target }}/release/minisatip-rs install.sh README.md COPYING dist/pkg/
+          cp docs/REPLICA-SATIPC.md dist/pkg/
+          tar -C dist/pkg -czf dist/$NAME.tar.gz .
+          (cd dist && sha256sum $NAME.tar.gz > $NAME.tar.gz.sha256)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.arch }}
+          path: dist/*.tar.gz*
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.inputs.tag || github.ref_name }}
+        run: |
+          cp install.sh dist/
+          ls -l dist
+          NOTES=docs/release-notes/$TAG.md
+          [ -f "$NOTES" ] || NOTES=/dev/null
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/* --clobber
+          else
+            gh release create "$TAG" dist/* --title "minisatip-rs $TAG" \
+              --notes-file "$NOTES" --target "$GITHUB_SHA"
+          fi

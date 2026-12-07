@@ -154,6 +154,9 @@ pub struct RemoteTarget {
     pub fe: Option<u32>,
     pub tcp: bool,
     pub rcvbuf: usize,
+    /// Always request the whole TS (`pids=all`) instead of the PIDs the
+    /// local clients need (`--satip-all-pids`).
+    pub all_pids: bool,
 }
 
 /// What the remote `desc.xml` told us.
@@ -252,7 +255,7 @@ fn resolve(host: &str, port: u16) -> io::Result<SocketAddr> {
 
 /// Formats `v / div` without trailing zeros (`506500/1000` → `506.5`).
 fn scaled(v: u32, div: u32) -> String {
-    if v % div == 0 {
+    if v.is_multiple_of(div) {
         return (v / div).to_string();
     }
     let digits = div.ilog10() as usize;
@@ -328,7 +331,10 @@ pub fn tuning_query(tp: &Transponder, fe: Option<u32>) -> String {
 }
 
 /// PID set as sent to the remote server.
-pub fn pids_param(wanted: &BTreeSet<u16>) -> String {
+pub fn pids_param(wanted: &BTreeSet<u16>, all_pids: bool) -> String {
+    if all_pids && !wanted.is_empty() {
+        return "all".into();
+    }
     render_pids(wanted)
 }
 
@@ -908,6 +914,7 @@ pub fn resolve_servers(
     default_tcp: bool,
     default_http: u16,
     rcvbuf: usize,
+    all_pids: bool,
 ) -> Vec<(Arc<RemoteTarget>, u32, u32)> {
     let mut out = Vec::new();
     for spec in specs {
@@ -967,6 +974,7 @@ pub fn resolve_servers(
             fe: spec.fe,
             tcp,
             rcvbuf,
+            all_pids,
         });
         for (d, n) in caps {
             out.push((target.clone(), d, n));
@@ -1072,6 +1080,15 @@ mod tests {
         );
         assert_eq!(parse_rtcp_signal(&rtcp), Some((200, true, 12)));
         assert_eq!(parse_rtcp_signal(b"nothing"), None);
+    }
+
+    #[test]
+    fn pid_requests() {
+        let set = |v: &[u16]| v.iter().copied().collect::<BTreeSet<u16>>();
+        assert_eq!(pids_param(&set(&[0, 17, 256]), false), "0,17,256");
+        assert_eq!(pids_param(&set(&[0, 17]), true), "all");
+        assert_eq!(pids_param(&set(&[]), true), "none");
+        assert_eq!(pids_param(&set(&[crate::dvb::PID_ALL]), false), "all");
     }
 
     #[test]

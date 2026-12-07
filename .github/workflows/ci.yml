@@ -14,3 +14,35 @@ jobs:
       - run: cargo test --locked
       - run: cargo clippy --all-targets -- -D warnings
       - run: cargo fmt --check
+
+  installer:
+    # Prueba real del instalador: un "casa" con tuner virtual y una réplica
+    # instalada con install.sh que replica sus tuners.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo build --release --locked
+      - name: Servidor de casa (tuner virtual) en 9554/9080
+        run: |
+          head -c 1880000 /dev/zero | tr '\0' 'G' > /tmp/mux.ts
+          nohup target/release/minisatip-rs -f -G -N -y 9554 -x 9080 -z /tmp/casa \
+            --virtual /tmp/mux.ts@10 > /tmp/casa.log 2>&1 &
+          sleep 1
+      - name: install.sh replica
+        run: |
+          sudo ./install.sh replica -s 127.0.0.1:9554 --bin target/release/minisatip-rs \
+            --extra "--satip-http 9080 -G" --ufw-from 10.0.0.0/8
+          systemctl status minisatip-rs --no-pager
+          cat /etc/default/minisatip-rs /etc/sysctl.d/99-minisatip-rs.conf
+          curl -fsS http://127.0.0.1:8080/desc.xml | grep -o 'DVBS2-[0-9]*'
+          curl -fsS http://127.0.0.1:8080/state.json | head -c 600; echo
+          sudo journalctl -u minisatip-rs --no-pager | tail -20
+          # reinstalar (actualización) debe funcionar y guardar rollback
+          sudo ./install.sh replica -s 127.0.0.1:9554 --bin target/release/minisatip-rs \
+            --extra "--satip-http 9080 -G"
+          test -f /usr/local/bin/minisatip-rs.anterior
+      - name: install.sh casa (sin arrancar)
+        run: |
+          sudo ./install.sh casa --bin target/release/minisatip-rs --no-start
+          grep -q SupplementaryGroups=video /etc/systemd/system/minisatip-rs.service

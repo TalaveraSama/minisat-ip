@@ -55,6 +55,8 @@ pub struct Config {
     pub satip_http_port: u16,
     /// SO_RCVBUF for remote RTP/UDP sockets, bytes.
     pub satip_rcvbuf: usize,
+    /// Request `pids=all` from remote servers (`--satip-all-pids`).
+    pub satip_all_pids: bool,
     pub cache_dir: PathBuf,
     pub document_root: Option<PathBuf>,
 }
@@ -95,6 +97,7 @@ impl Default for Config {
             satip_tcp: false,
             satip_http_port: 8080,
             satip_rcvbuf: 32 * 1024 * 1024,
+            satip_all_pids: false,
             cache_dir: PathBuf::from("/var/cache/minisatip-rs"),
             document_root: None,
         }
@@ -190,6 +193,7 @@ impl Config {
                     | "syslog"
                     | "O"
                     | "satip-tcp"
+                    | "satip-all-pids"
             );
             let mut value = || -> Result<String, String> {
                 if let Some(v) = inline.clone() {
@@ -333,6 +337,7 @@ impl Config {
                     }
                 }
                 "O" | "satip-tcp" => cfg.satip_tcp = true,
+                "satip-all-pids" => cfg.satip_all_pids = true,
                 "satip-http" => cfg.satip_http_port = port(&value()?)?,
                 "satip-receive-buffer" => {
                     cfg.satip_rcvbuf = parse_int(&value()?)
@@ -512,6 +517,8 @@ Usage: {name} [options]
   -6, --satip-xml URL         like -s, from http://HOST:PORT/desc.xml
       --satip-http PORT       HTTP port of the remote desc.xml (8080)
       --satip-receive-buffer KB  UDP receive buffer (32768)
+      --satip-all-pids        always request the full TS (pids=all) instead
+                              of only the PIDs the local clients need
   -h, --help                  this help
       --version               print version
 ",
@@ -586,7 +593,8 @@ mod tests {
             "--satip",
             "dvbs2-4:casa:8554,otro",
         ]);
-        assert!(c.satip_tcp && c.disable_dvb);
+        assert!(c.satip_tcp && c.disable_dvb && !c.satip_all_pids);
+        assert!(parse(&["--satip-all-pids"]).satip_all_pids);
         assert_eq!(c.satip_servers.len(), 3);
         assert_eq!(c.satip_servers[1].count, 4);
         assert_eq!(c.satip_servers[1].rtsp_port, Some(8554));

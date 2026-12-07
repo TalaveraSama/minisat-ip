@@ -494,9 +494,9 @@ impl AdapterCtl {
 
     /// Adds/removes hardware PID filters to match `wanted`.
     pub fn sync_filters(&mut self, ad: &Adapter, wanted: &BTreeSet<u16>) {
-        if let Some(r) = self.remote.as_mut() {
+        if let (Some(r), AdapterKind::SatIp { target, .. }) = (self.remote.as_mut(), &ad.kind) {
             // Only the PIDs our clients need cross the network.
-            r.set_pids(&crate::satip::pids_param(wanted));
+            r.set_pids(&crate::satip::pids_param(wanted, target.all_pids));
             return;
         }
         let AdapterKind::Dvb { adapter, frontend } = ad.kind else {
@@ -619,6 +619,7 @@ pub fn discover(cfg: &Config) -> Vec<Arc<Adapter>> {
             cfg.satip_tcp,
             cfg.satip_http_port,
             cfg.satip_rcvbuf,
+            cfg.satip_all_pids,
         );
         for (target, delsys, count) in remotes {
             if !target.tcp {
