@@ -37,6 +37,10 @@ jobs:
           cat /etc/default/minisatip-rs /etc/sysctl.d/99-minisatip-rs.conf
           curl -fsS http://127.0.0.1:8080/desc.xml | grep -o 'DVBS2-[0-9]*'
           curl -fsS http://127.0.0.1:8080/state.json | head -c 600; echo
+          # un canal a través de la réplica (la réplica lo pide a "casa")
+          curl -s --max-time 4 -o /tmp/r.ts \
+            "http://127.0.0.1:8080/?src=1&freq=11494&pol=h&msys=dvbs2&sr=22000&pids=all" || true
+          ls -l /tmp/r.ts && test "$(stat -c %s /tmp/r.ts)" -gt 100000
           sudo journalctl -u minisatip-rs --no-pager | tail -20
           # reinstalar (actualización) debe funcionar y guardar rollback
           sudo ./install.sh replica -s 127.0.0.1:9554 --bin target/release/minisatip-rs \

@@ -6,7 +6,20 @@ Toma la señal de tus sintonizadores y la sirve en la red. Los clientes SAT>IP (
 
 - **Cero dependencias externas**: solo la biblioteca estándar de Rust. Las pocas llamadas a libc (`ioctl`, `poll`, `sendmmsg`…) y la ABI DVB del kernel están declaradas a mano y verificadas con *asserts* de tamaño en compilación.
 - Unas **7.000 líneas** (≈6.600 de código + tests) frente a las ~28.500 de C++ del original, porque se centra en el núcleo del servidor.
-- **43 tests**, incluido uno *end‑to‑end* que arranca el binario real con un sintonizador virtual y prueba RTSP/UDP, RTSP/TCP, HTTP, SDP, JSON y el apagado limpio.
+- **Modo réplica** (cliente SAT>IP): un servidor sin tarjeta, por ejemplo en la nube, vuelve a ofrecer los tuners de otro servidor SAT>IP como si fueran suyos. Ver [docs/REPLICA-SATIPC.md](docs/REPLICA-SATIPC.md).
+- **49 tests**, incluidos *end‑to‑end* que arrancan el binario real con un sintonizador virtual (RTSP/UDP, RTSP/TCP, HTTP, SDP, JSON, apagado limpio) y una réplica encadenada a otro servidor.
+
+## Instalación rápida (binarios del release)
+
+```bash
+# servidor con tarjeta DVB (casa)
+curl -fsSL https://github.com/TalaveraSama/minisat-ip/releases/latest/download/install.sh | sudo sh -s -- casa
+
+# servidor réplica sin tarjeta (nube) que re-sirve los tuners de casa
+curl -fsSL https://github.com/TalaveraSama/minisat-ip/releases/latest/download/install.sh | sudo sh -s -- replica -s 10.0.20.19
+```
+
+El instalador descarga el binario estático (x86_64 o aarch64) y verifica su SHA‑256. Crea el servicio systemd `minisatip-rs`, con sus opciones en `/etc/default/minisatip-rs`, y guarda la versión anterior para *rollback*. `sh install.sh --help` muestra todas las opciones.
 
 ## Compilar y ejecutar
 
@@ -49,6 +62,9 @@ Son compatibles con las de minisatip:
 | `-D N`, `-I NOMBRE`, `-G` | Device ID SAT>IP, nombre, desactivar SSDP |
 | `--virtual FICHERO[@MBPS]` | Sintonizador virtual desde un TS |
 | `--session-timeout`, `--max-streams`, `--client-send-buffer` | Límites y ajustes de sesión |
+| `-s [*][DELSYS[-N]:][FE@]HOST[:PUERTO]` | **Réplica**: usar los tuners de un servidor SAT>IP remoto (repetible) |
+| `-O`, `--satip-tcp` | Réplica: recibir el RTP dentro de la conexión RTSP (recomendado por Internet/VPN) |
+| `--satip-http`, `--satip-xml`, `--satip-receive-buffer`, `--satip-all-pids` | Ajustes de la réplica ([detalle](docs/REPLICA-SATIPC.md#4-opciones-de-la-réplica)) |
 
 `minisatip-rs --help` muestra la lista completa.
 
@@ -76,6 +92,7 @@ Son compatibles con las de minisatip:
 | `server.rs` | Sesiones/streams, selección y compartición de sintonizadores, RTCP, keep-alive, `state.json`, SDP |
 | `output.rs` | Salidas RTP/UDP, RTP/TCP intercalado y HTTP; RTCP SR+SDES+APP "SES1" |
 | `proto.rs`, `rtsp.rs`, `http.rs`, `ssdp.rs` | Protocolos (respuestas compatibles con minisatip) |
+| `satip.rs` | Cliente SAT>IP (modo réplica): `desc.xml` remoto, sesiones RTSP, RTP/UDP o intercalado, keep-alive y reconexión |
 | `config.rs` | Línea de comandos compatible con minisatip |
 
 ## Mejoras respecto al original en C++
@@ -124,10 +141,11 @@ Esta versión se centra en el núcleo SAT>IP. Ya implementado:
 - Selección y compartición de sintonizadores
 - DiSEqC, Unicable y JESS
 - Estadísticas de señal
+- Cliente SAT>IP (`satipc`, modo réplica)
 
 **Pendiente** respecto a minisatip:
 - Descifrado CA/CI y DDCI, dvbapi/oscam y `libdvbcsa`.
-- Cliente SAT>IP (`satipc`) y netceiver.
+- Netceiver.
 - Reescritura de PMT/PSI.
 - `--virtual-diseqc`, `--diseqc-multi` y `--absolute-src`.
 - SRT, playlists M3U e IPv6 en SSDP.
@@ -142,7 +160,9 @@ cargo clippy --all-targets -- -D warnings
 cargo fmt --check
 ```
 
-La CI (`.github/workflows/ci.yml`) ejecuta build, tests, clippy y rustfmt en cada *push*.
+La CI (`.github/workflows/ci.yml`) ejecuta build, tests, clippy y rustfmt en cada *push*. Además prueba `install.sh` en un sistema con systemd: instala una réplica de un servidor con tuner virtual y recibe un canal a través de ella.
+
+Para publicar una versión, sube una etiqueta `vX.Y.Z`. El workflow `.github/workflows/release.yml` compila binarios estáticos (musl) para x86_64 y aarch64, ejecuta los tests en ambas arquitecturas y publica el release con los `.tar.gz`, sus `.sha256` e `install.sh`.
 
 ## Licencia y créditos
 
