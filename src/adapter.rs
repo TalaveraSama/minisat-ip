@@ -10,6 +10,7 @@ use crate::dvb::frontend::{
 };
 use crate::dvb::{snr_reference_db10, sys, SignalLevel, Transponder, PID_ALL};
 use crate::output::{Output, Scratch};
+use crate::satip::{RemoteSession, RemoteTarget, TsBuffer};
 use crate::sys::{poll_one, POLLIN};
 use crate::ts::{find_sync, PidSet, TS_PACKET};
 use std::collections::{BTreeMap, BTreeSet};
@@ -26,6 +27,8 @@ use std::time::{Duration, Instant};
 pub enum AdapterKind {
     Dvb { adapter: u32, frontend: u32 },
     Virtual { path: PathBuf, bitrate_bps: u64 },
+    /// A tuner of a remote SAT>IP server (replica mode, `-s`).
+    SatIp { target: Arc<RemoteTarget>, index: u32 },
 }
 
 /// One output subscribed to an adapter, with its precomputed PID bitmap.
@@ -38,6 +41,7 @@ pub struct Subscriber {
 enum SourceDesc {
     Dvr(Arc<File>),
     File(PathBuf, u64),
+    Remote(Arc<TsBuffer>),
 }
 
 struct SourceSlot {
@@ -68,7 +72,7 @@ pub struct Adapter {
     frontend: Mutex<Option<Arc<Frontend>>>,
     snr_ref_db10: AtomicU32,
     prefer_v5: AtomicBool,
-    pub signal: SignalStats,
+    pub signal: Arc<SignalStats>,
     pub bytes_in: AtomicU64,
     pub sync_losses: AtomicU64,
 }
@@ -96,7 +100,7 @@ impl Adapter {
             frontend: Mutex::new(None),
             snr_ref_db10: AtomicU32::new(800),
             prefer_v5: AtomicBool::new(true),
-            signal: SignalStats::default(),
+            signal: Arc::new(SignalStats::default()),
             bytes_in: AtomicU64::new(0),
             sync_losses: AtomicU64::new(0),
         }
@@ -104,6 +108,10 @@ impl Adapter {
 
     pub fn is_virtual(&self) -> bool {
         matches!(self.kind, AdapterKind::Virtual { .. })
+    }
+
+    pub fn is_remote(&self) -> bool {
+        matches!(self.kind, AdapterKind::SatIp { .. })
     }
 
     pub fn supports(&self, msys: u32) -> bool {
@@ -148,6 +156,14 @@ impl Adapter {
             };
         }
         if !self.signal.valid.load(Relaxed) {
+            if self.is_remote() && lock(&self.source).src.is_some() {
+                // No RTCP from the remote yet: report a locked tuner.
+                return SignalLevel {
+                    strength: 200,
+                    quality: 12,
+                    lock: true,
+                };
+            }
             return SignalLevel::UNKNOWN;
         }
         SignalLevel {
@@ -159,6 +175,10 @@ impl Adapter {
 
     /// Reads frontend statistics (called from the signal thread).
     pub fn poll_signal(&self) {
+        if self.is_remote() {
+            // Updated from the remote RTCP reports.
+            return;
+        }
         let fe = lock(&self.frontend).clone();
         let Some(fe) = fe else {
             self.signal.valid.store(false, Relaxed);
@@ -263,6 +283,7 @@ impl Adapter {
 /// Runtime data source owned by the reader thread.
 enum Source {
     Dvr(Arc<File>),
+    Remote(Arc<TsBuffer>),
     Paced {
         file: File,
         bytes_per_sec: u64,
@@ -275,6 +296,7 @@ impl Source {
     fn open(d: SourceDesc) -> io::Result<Source> {
         Ok(match d {
             SourceDesc::Dvr(f) => Source::Dvr(f),
+            SourceDesc::Remote(b) => Source::Remote(b),
             SourceDesc::File(p, bps) => Source::Paced {
                 file: File::open(&p)?,
                 bytes_per_sec: (bps / 8).max(TS_PACKET as u64),
@@ -286,6 +308,9 @@ impl Source {
 
     /// Discards stale data left in the kernel buffer from the old tuning.
     fn drain(&mut self) {
+        if let Source::Remote(b) = self {
+            b.clear();
+        }
         if let Source::Dvr(f) = self {
             let mut b = [0u8; 16 * 1024];
             for _ in 0..512 {
@@ -299,6 +324,7 @@ impl Source {
 
     fn read(&mut self, buf: &mut [u8]) -> usize {
         match self {
+            Source::Remote(b) => b.pop(buf, Duration::from_millis(50)),
             Source::Dvr(f) => {
                 match poll_one(f.as_raw_fd(), POLLIN, 50) {
                     Ok(r) if r & POLLIN != 0 => {}
@@ -368,9 +394,25 @@ pub struct AdapterCtl {
     pub switch: SwitchState,
     pub idle_since: Option<Instant>,
     pub tunes: u64,
+    /// RTSP session with the remote server (replica adapters only).
+    pub remote: Option<RemoteSession>,
+    remote_buf: Option<Arc<TsBuffer>>,
+    /// Last automatic reconnection attempt of a dead remote session.
+    pub last_retry: Option<Instant>,
 }
 
 impl AdapterCtl {
+    /// True when the adapter currently delivers `tp` (a dead remote
+    /// session counts as not tuned, so it gets re-established).
+    pub fn tuned_to(&self, tp: &Transponder) -> bool {
+        self.open && !self.remote_failed() && self.tp.as_ref().is_some_and(|t| t.same_mux(tp))
+    }
+
+    /// True when the remote SAT>IP session died (connection lost, 454...).
+    pub fn remote_failed(&self) -> bool {
+        self.remote.as_ref().is_some_and(|r| r.is_failed())
+    }
+
     /// Opens the devices if needed (frontend + DVR, or the virtual file).
     pub fn ensure_open(&mut self, ad: &Adapter, cfg: &Config) -> io::Result<()> {
         if self.open {
@@ -391,6 +433,14 @@ impl AdapterCtl {
                 ad.set_source(Some(SourceDesc::File(path.clone(), *bitrate_bps)));
                 log_info!("virtual adapter {} opened ({})", ad.id, path.display());
             }
+            AdapterKind::SatIp { .. } => {
+                // The RTSP session is created by tune(); here only the
+                // buffer the reader consumes.
+                let buf = Arc::new(TsBuffer::new(crate::satip::BUFFER_MAX));
+                ad.set_source(Some(SourceDesc::Remote(buf.clone())));
+                self.remote_buf = Some(buf);
+                log_info!("adapter {} opened ({})", ad.id, ad.name);
+            }
         }
         self.open = true;
         self.switch = SwitchState::default();
@@ -404,6 +454,22 @@ impl AdapterCtl {
         if let Some(fe) = &self.fe {
             fe.tune(tp, &ad.diseqc, &mut self.switch)?;
         }
+        if let AdapterKind::SatIp { target, .. } = &ad.kind {
+            // Close the old session first so the remote tuner is free.
+            self.remote = None;
+            self.tp = None;
+            let buf = self.remote_buf.clone().expect("opened");
+            buf.clear();
+            let query = crate::satip::tuning_query(tp, target.fe);
+            let label = format!("adapter{}", ad.id);
+            let sess = RemoteSession::open(target, &query, buf, ad.signal.clone(), &label)
+                .map_err(|e| {
+                    log_warn!("adapter {}: SAT>IP {}:{}: {e}", ad.id, target.host, target.port);
+                    TuneError::Io(io::Error::other(e.to_string()))
+                })?;
+            self.remote = Some(sess);
+            self.last_retry = None;
+        }
         ad.snr_ref_db10.store(snr_reference_db10(tp), Relaxed);
         ad.signal.valid.store(false, Relaxed);
         ad.bump_generation();
@@ -414,6 +480,11 @@ impl AdapterCtl {
 
     /// Adds/removes hardware PID filters to match `wanted`.
     pub fn sync_filters(&mut self, ad: &Adapter, wanted: &BTreeSet<u16>) {
+        if let Some(r) = self.remote.as_mut() {
+            // Only the PIDs our clients need cross the network.
+            r.set_pids(&crate::satip::pids_param(wanted));
+            return;
+        }
         let AdapterKind::Dvb { adapter, frontend } = ad.kind else {
             return;
         };
@@ -443,6 +514,8 @@ impl AdapterCtl {
             return;
         }
         self.filters.clear();
+        self.remote = None;
+        self.remote_buf = None;
         ad.set_subscribers(Vec::new());
         ad.set_source(None);
         *lock(&ad.frontend) = None;
@@ -525,6 +598,51 @@ pub fn discover(cfg: &Config) -> Vec<Arc<Adapter>> {
             delsys,
             cfg.diseqc_for(id),
         )));
+    }
+    if !cfg.satip_servers.is_empty() {
+        let remotes = crate::satip::resolve_servers(
+            &cfg.satip_servers,
+            cfg.satip_tcp,
+            cfg.satip_http_port,
+            cfg.satip_rcvbuf,
+        );
+        for (target, delsys, count) in remotes {
+            if !target.tcp {
+                if let Ok(ip) = target.host.parse() {
+                    if !crate::satip::is_private(ip) {
+                        log_warn!(
+                            "SAT>IP {}: RTP over UDP across the Internet loses packets, \
+                             consider --satip-tcp",
+                            target.host
+                        );
+                    }
+                }
+            }
+            for index in 0..count {
+                let id = out.len();
+                let ds = cfg
+                    .delsys_override
+                    .get(&id)
+                    .cloned()
+                    .unwrap_or_else(|| vec![delsys]);
+                let name = format!("SAT>IP {}:{} #{index}", target.host, target.port);
+                log_info!(
+                    "adapter {id}: {name} [{}] via {}",
+                    crate::dvb::DELSYS.name(delsys),
+                    if target.tcp { "RTP/TCP" } else { "RTP/UDP" }
+                );
+                out.push(Arc::new(Adapter::new(
+                    id,
+                    AdapterKind::SatIp {
+                        target: target.clone(),
+                        index,
+                    },
+                    name,
+                    ds,
+                    cfg.diseqc_for(id),
+                )));
+            }
+        }
     }
     out
 }

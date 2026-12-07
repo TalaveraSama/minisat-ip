@@ -39,21 +39,36 @@ impl Drop for Daemon {
 }
 
 fn start() -> Daemon {
-    let dir = std::env::temp_dir().join(format!("minisatip-rs-e2e-{}", std::process::id()));
+    start_with("main", 0, true, &[])
+}
+
+/// Spawns the daemon; `rtp_slot` keeps the RTP port ranges of concurrently
+/// running daemons apart.
+fn start_with(tag: &str, rtp_slot: u16, with_virtual: bool, extra: &[String]) -> Daemon {
+    let dir = std::env::temp_dir().join(format!(
+        "minisatip-rs-e2e-{}-{tag}",
+        std::process::id()
+    ));
     std::fs::create_dir_all(&dir).unwrap();
-    let ts = dir.join("mux.ts");
-    let mut f = std::fs::File::create(&ts).unwrap();
-    for k in 0..4000u32 {
-        f.write_all(&ts_packet((k % 4) as u16, k as u8)).unwrap();
+    let mut args: Vec<String> = Vec::new();
+    if with_virtual {
+        let ts = dir.join("mux.ts");
+        let mut f = std::fs::File::create(&ts).unwrap();
+        for k in 0..4000u32 {
+            f.write_all(&ts_packet((k % 4) as u16, k as u8)).unwrap();
+        }
+        drop(f);
+        args.push("--virtual".into());
+        args.push(format!("{}@20", ts.display()));
     }
-    drop(f);
     let (rtsp, http) = (free_port(), free_port());
-    let rtp = 20000 + (std::process::id() % 20000) as u16 * 2 % 20000;
+    let rtp = 20000 + ((std::process::id() % 5000) as u16 * 2 + rtp_slot * 10000) % 40000;
     let child = Command::new(env!("CARGO_BIN_EXE_minisatip-rs"))
         .args(["-f", "-G", "-N", "-V", "127.0.0.1"])
         .args(["-y", &rtsp.to_string(), "-x", &http.to_string()])
         .args(["-P", &rtp.to_string(), "-z", dir.to_str().unwrap()])
-        .args(["--virtual", &format!("{}@20", ts.display())])
+        .args(&args)
+        .args(extra)
         .stdout(Stdio::null())
         .stderr(Stdio::inherit())
         .spawn()
@@ -67,12 +82,19 @@ fn start() -> Daemon {
     let t0 = Instant::now();
     while TcpStream::connect(("127.0.0.1", rtsp)).is_err() {
         assert!(
-            t0.elapsed() < Duration::from_secs(10),
+            t0.elapsed() < Duration::from_secs(20),
             "daemon did not start"
         );
         std::thread::sleep(Duration::from_millis(50));
     }
     d
+}
+
+fn http_get(port: u16, path: &str) -> (String, String) {
+    let mut s = TcpStream::connect(("127.0.0.1", port)).unwrap();
+    s.set_read_timeout(Some(Duration::from_secs(10))).unwrap();
+    write!(s, "GET {path} HTTP/1.0\r\nHost: x\r\n\r\n").unwrap();
+    read_response(&mut BufReader::new(s))
 }
 
 /// Reads one response (headers + Content-Length body).
@@ -310,5 +332,87 @@ fn end_to_end() {
             "no exit after SIGTERM"
         );
         std::thread::sleep(Duration::from_millis(50));
+    }
+}
+
+/// Replica mode: a second instance re-serves the tuner of the first one
+/// (`-s`), over RTP/UDP and over RTP interleaved in RTSP/TCP (`-O`).
+#[test]
+fn replica_of_remote_server() {
+    let home = start_with("home", 1, true, &[]);
+    for (tag, slot, tcp) in [("replica-udp", 2, false), ("replica-tcp", 3, true)] {
+        let mut extra = vec![
+            "-s".to_string(),
+            format!("127.0.0.1:{}", home.rtsp),
+            "--satip-http".to_string(),
+            home.http.to_string(),
+        ];
+        if tcp {
+            extra.push("-O".into());
+        }
+        let rep = start_with(tag, slot, false, &extra);
+        let (_, xml) = http_get(rep.http, "/desc.xml");
+        assert!(xml.contains("DVBS2-1"), "{tag}: {xml}");
+
+        // A normal client of the replica.
+        let rx = UdpSocket::bind("127.0.0.1:0").unwrap();
+        rx.set_read_timeout(Some(Duration::from_secs(10))).unwrap();
+        let cport = rx.local_addr().unwrap().port();
+        let url = format!("rtsp://127.0.0.1:{}/", rep.rtsp);
+        let mut w = TcpStream::connect(("127.0.0.1", rep.rtsp)).unwrap();
+        w.set_read_timeout(Some(Duration::from_secs(15))).unwrap();
+        let mut r = BufReader::new(w.try_clone().unwrap());
+        let (h, _) = rtsp(
+            &mut w,
+            &mut r,
+            &format!(
+                "SETUP {url}?{Q}&pids=0,1 RTSP/1.0\r\nTransport: RTP/AVP;unicast;client_port={cport}-{}",
+                cport + 1
+            ),
+            1,
+        );
+        assert!(h.starts_with("RTSP/1.0 200 OK"), "{tag}: {h}");
+        let session = header(&h, "Session").split(';').next().unwrap().to_string();
+        let (h, _) = rtsp(
+            &mut w,
+            &mut r,
+            &format!("PLAY {url}stream=1?delpids=0 RTSP/1.0\r\nSession: {session}"),
+            2,
+        );
+        assert!(h.starts_with("RTSP/1.0 200 OK"), "{tag}: {h}");
+        let mut buf = [0u8; 2048];
+        let mut got = 0;
+        while got < 20 {
+            let n = rx.recv(&mut buf).expect("RTP from the replica");
+            if n == 12 {
+                continue;
+            }
+            assert_eq!((n - 12) % 188, 0);
+            for p in buf[12..n].chunks(188) {
+                assert_eq!(p[0], 0x47);
+                assert_eq!(((p[1] as u16 & 0x1f) << 8) | p[2] as u16, 1, "{tag}: only pid 1");
+            }
+            got += 1;
+        }
+        // Only the needed PIDs are requested from the home server.
+        let t0 = Instant::now();
+        let json = loop {
+            let (_, json) = http_get(home.http, "/state.json");
+            if json.contains("\"pids\":\"1\"") || t0.elapsed() > Duration::from_secs(5) {
+                break json;
+            }
+            std::thread::sleep(Duration::from_millis(100));
+        };
+        assert!(json.contains("\"pids\":\"1\""), "{tag}: {json}");
+        let kind = if tcp { "rtp-tcp" } else { "rtp-udp" };
+        assert!(json.contains(&format!("\"type\":\"{kind}\"")), "{tag}: {json}");
+        let (h, _) = rtsp(
+            &mut w,
+            &mut r,
+            &format!("TEARDOWN {url}stream=1 RTSP/1.0\r\nSession: {session}"),
+            3,
+        );
+        assert!(h.starts_with("RTSP/1.0 200"), "{tag}: {h}");
+        drop(rep);
     }
 }

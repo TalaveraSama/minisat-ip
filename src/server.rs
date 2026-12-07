@@ -570,7 +570,7 @@ impl Server {
         let msys = tp.sys.unwrap_or(sys::UNDEFINED);
         if let Some(a) = st.streams[&id].adapter {
             let ad = &self.adapters[a];
-            let same = st.ctl[a].tp.as_ref().is_some_and(|t| t.same_mux(&tp));
+            let same = st.ctl[a].tuned_to(&tp);
             if !tp.has_tuning() || (same && ad.supports(msys)) {
                 self.refresh_adapter(st, a);
                 return Ok(());
@@ -599,9 +599,8 @@ impl Server {
         // 1. share an adapter already tuned to this mux
         let shared = candidates.iter().copied().find(|&a| {
             usable(a)
-                && st.ctl[a].open
                 && !st.ctl[a].users.is_empty()
-                && st.ctl[a].tp.as_ref().is_some_and(|t| t.same_mux(&tp))
+                && st.ctl[a].tuned_to(&tp)
         });
         // 2. a free adapter, preferring one already open (no re-init delay)
         let chosen = shared.or_else(|| {
@@ -617,7 +616,7 @@ impl Server {
             return Err(ClientError::with(503, "No-More: frontends"));
         };
         let ad = &self.adapters[a];
-        let needs_tune = !st.ctl[a].open || !st.ctl[a].tp.as_ref().is_some_and(|t| t.same_mux(&tp));
+        let needs_tune = !st.ctl[a].tuned_to(&tp);
         if needs_tune {
             if let Err(e) = st.ctl[a].tune(ad, &self.cfg, &tp) {
                 if st.ctl[a].users.is_empty() {
@@ -704,6 +703,7 @@ impl Server {
         for (id, why) in expired {
             self.close_stream(&mut st, id, why);
         }
+        self.recover_remote_sessions(&mut st);
         let timeout = self.cfg.adapter_timeout;
         for (i, ad) in self.adapters.iter().enumerate() {
             let ctl = &mut st.ctl[i];
@@ -712,6 +712,42 @@ impl Server {
                 && ctl.idle_since.is_some_and(|t| t.elapsed() >= timeout)
             {
                 ctl.close(ad);
+            }
+        }
+    }
+
+    /// Re-establishes dead SAT>IP client sessions that still have users
+    /// (remote restarted, VPN hiccup...), at most every 10 s per adapter.
+    fn recover_remote_sessions(&self, st: &mut State) {
+        for a in 0..self.adapters.len() {
+            let ctl = &st.ctl[a];
+            if !ctl.open || ctl.users.is_empty() || !ctl.remote_failed() {
+                continue;
+            }
+            if ctl
+                .last_retry
+                .is_some_and(|t| t.elapsed() < Duration::from_secs(10))
+            {
+                continue;
+            }
+            let Some(tp) = ctl.tp.clone() else {
+                continue;
+            };
+            let ad = &self.adapters[a];
+            log_warn!("adapter {a}: remote SAT>IP session lost, reconnecting");
+            st.ctl[a].last_retry = Some(Instant::now());
+            match st.ctl[a].tune(ad, &self.cfg, &tp) {
+                Ok(()) => {
+                    self.refresh_adapter(st, a);
+                    log_info!("adapter {a}: remote SAT>IP session restored");
+                }
+                Err(e) => {
+                    // tune() cleared tp; keep it so the next retry knows
+                    // what to tune.
+                    st.ctl[a].tp = Some(tp);
+                    st.ctl[a].last_retry = Some(Instant::now());
+                    log_warn!("adapter {a}: reconnection failed: {e}");
+                }
             }
         }
     }
@@ -845,7 +881,7 @@ impl Server {
             };
             let _ = write!(
                 j,
-                "{{\"id\":{},\"session\":\"{:010}\",\"client\":\"{}\",\"adapter\":{},\"type\":\"{}\",\"destination\":\"{}\",\"playing\":{},\"tp\":\"{}\",\"packets\":{},\"bytes\":{},\"dropped\":{},\"idle_ms\":{},\"useragent\":\"{}\"}}",
+                "{{\"id\":{},\"session\":\"{:010}\",\"client\":\"{}\",\"adapter\":{},\"type\":\"{}\",\"destination\":\"{}\",\"playing\":{},\"tp\":\"{}\",\"pids\":\"{}\",\"packets\":{},\"bytes\":{},\"dropped\":{},\"idle_ms\":{},\"useragent\":\"{}\"}}",
                 s.id + 1,
                 s.session,
                 crate::util::canonical_ip(s.client),
@@ -854,6 +890,7 @@ impl Server {
                 dest,
                 s.playing,
                 json_escape(&s.tp.summary()),
+                s.tp.pids_string(),
                 pk,
                 by,
                 dr,

@@ -80,6 +80,7 @@ mod arch {
     pub const SO_REUSEADDR: i32 = 0x0004;
     pub const SO_REUSEPORT: i32 = 0x0200;
     pub const SO_SNDBUF: i32 = 0x1001;
+    pub const SO_RCVBUF: i32 = 0x1002;
     pub const O_NONBLOCK: i32 = 0x80;
 }
 
@@ -90,6 +91,7 @@ mod arch {
     pub const SO_REUSEADDR: i32 = 2;
     pub const SO_REUSEPORT: i32 = 15;
     pub const SO_SNDBUF: i32 = 7;
+    pub const SO_RCVBUF: i32 = 8;
     pub const O_NONBLOCK: i32 = 0o4000;
 }
 

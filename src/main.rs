@@ -143,7 +143,7 @@ fn main() {
     let cfg = Arc::new(cfg);
     let adapters = adapter::discover(&cfg);
     if adapters.is_empty() {
-        log_warn!("no DVB adapters found (use --virtual FILE.ts to test without hardware)");
+        log_warn!("no adapters found (use --virtual FILE.ts to test, or -s HOST to replicate a remote SAT>IP server)");
     }
     let identity = load_identity(&cfg);
     let shutdown = Arc::new(AtomicBool::new(false));

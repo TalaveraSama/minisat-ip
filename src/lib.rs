@@ -13,6 +13,7 @@ pub mod dvb;
 pub mod http;
 pub mod output;
 pub mod proto;
+pub mod satip;
 pub mod rtsp;
 pub mod server;
 pub mod ssdp;

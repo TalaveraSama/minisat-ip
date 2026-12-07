@@ -47,6 +47,14 @@ pub struct Config {
     pub tcp_queue: usize,
     pub client_send_buffer: usize,
     pub virtual_adapters: Vec<VirtualAdapter>,
+    /// Remote SAT>IP servers whose tuners are replicated (`-s`).
+    pub satip_servers: Vec<crate::satip::ServerSpec>,
+    /// RTP over the RTSP TCP connection for remote servers (`-O`).
+    pub satip_tcp: bool,
+    /// HTTP port used to read the remote desc.xml.
+    pub satip_http_port: u16,
+    /// SO_RCVBUF for remote RTP/UDP sockets, bytes.
+    pub satip_rcvbuf: usize,
     pub cache_dir: PathBuf,
     pub document_root: Option<PathBuf>,
 }
@@ -83,6 +91,10 @@ impl Default for Config {
             tcp_queue: 256,
             client_send_buffer: 0,
             virtual_adapters: Vec::new(),
+            satip_servers: Vec::new(),
+            satip_tcp: false,
+            satip_http_port: 8080,
+            satip_rcvbuf: 32 * 1024 * 1024,
             cache_dir: PathBuf::from("/var/cache/minisatip-rs"),
             document_root: None,
         }
@@ -176,6 +188,8 @@ impl Config {
                     | "version"
                     | "g"
                     | "syslog"
+                    | "O"
+                    | "satip-tcp"
             );
             let mut value = || -> Result<String, String> {
                 if let Some(v) = inline.clone() {
@@ -306,6 +320,24 @@ impl Config {
                         path: PathBuf::from(path),
                         bitrate_bps: rate.filter(|r| *r > 0).unwrap_or(8_000_000) as u64,
                     });
+                }
+                "s" | "satip-servers" | "satip" => {
+                    for v in value()?.split(',').filter(|v| !v.trim().is_empty()) {
+                        cfg.satip_servers.push(crate::satip::parse_server(v)?);
+                    }
+                }
+                "6" | "satip-xml" => {
+                    for v in value()?.split(',').filter(|v| !v.trim().is_empty()) {
+                        cfg.satip_servers.push(crate::satip::parse_xml_url(v.trim())?);
+                    }
+                }
+                "O" | "satip-tcp" => cfg.satip_tcp = true,
+                "satip-http" => cfg.satip_http_port = port(&value()?)?,
+                "satip-receive-buffer" => {
+                    cfg.satip_rcvbuf = parse_int(&value()?)
+                        .filter(|v| *v >= 0)
+                        .ok_or("bad --satip-receive-buffer")? as usize
+                        * 1024
                 }
                 "L" | "lnb" => {
                     let v = value()?;
@@ -466,6 +498,18 @@ Usage: {name} [options]
       --max-streams N         maximum concurrent streams (64)
       --client-send-buffer KB socket send buffer for clients
       --virtual FILE[@MBPS]   add a virtual tuner playing a TS file in a loop
+
+ Replica / SAT>IP client (re-serve the tuners of another SAT>IP server):
+  -s, --satip-servers [*][DELSYS[-N]:][FE@]HOST[:PORT][,..]
+                              use the tuners of a remote SAT>IP server; the
+                              count is read from its desc.xml (DVBS2-8 = 8);
+                              repeatable. dvbs2-4:HOST forces 4 DVB-S2 tuners
+                              without probing; * inverts --satip-tcp
+  -O, --satip-tcp             receive RTP inside the RTSP TCP connection
+                              (recommended over Internet/VPN links)
+  -6, --satip-xml URL         like -s, from http://HOST:PORT/desc.xml
+      --satip-http PORT       HTTP port of the remote desc.xml (8080)
+      --satip-receive-buffer KB  UDP receive buffer (32768)
   -h, --help                  this help
       --version               print version
 ",
@@ -528,6 +572,19 @@ mod tests {
         let j = c.diseqc_for(1);
         assert_eq!(j.switch_type, SwitchType::Jess);
         assert!(j.only13v);
+    }
+
+    #[test]
+    fn satip_client_options() {
+        let c = parse(&["-N", "-O", "-s", "10.0.20.19", "--satip", "dvbs2-4:casa:8554,otro"]);
+        assert!(c.satip_tcp && c.disable_dvb);
+        assert_eq!(c.satip_servers.len(), 3);
+        assert_eq!(c.satip_servers[1].count, 4);
+        assert_eq!(c.satip_servers[1].rtsp_port, Some(8554));
+        let c = parse(&["--satip-http", "8081", "-6", "http://h:81/x.xml", "--satip-receive-buffer", "1024"]);
+        assert_eq!((c.satip_http_port, c.satip_rcvbuf), (8081, 1024 * 1024));
+        assert_eq!(c.satip_servers[0].http_port, Some(81));
+        assert!(Config::parse(vec!["p".into(), "-s".into(), "h:x".into()]).is_err());
     }
 
     #[test]
