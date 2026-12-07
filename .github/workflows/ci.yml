@@ -50,3 +50,9 @@ jobs:
         run: |
           sudo ./install.sh casa --bin target/release/minisatip-rs --no-start
           grep -q SupplementaryGroups=video /etc/systemd/system/minisatip-rs.service
+      - name: install.sh descargando el último release (SHA-256)
+        run: |
+          sudo ./install.sh casa --no-start | tee /tmp/inst.out
+          grep -q "SHA-256 verificada" /tmp/inst.out
+          /usr/local/bin/minisatip-rs --version
+          file /usr/local/bin/minisatip-rs
