@@ -1,0 +1,144 @@
+== rustc
+rustc 1.100.1 (20ddd0171 2026-11-25)
+== fmt
+== build
+    Finished `release` profile [optimized] target(s) in 20.75s
+== test
+   Compiling minisatip-rs v0.1.0 (/home/runner/work/minisat-ip/minisat-ip)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.26s
+     Running unittests src/lib.rs (target/debug/build/minisatip-rs/b32c02ac0f1dfb80/out/minisatip_rs-b32c02ac0f1dfb80)
+
+running 45 tests
+[07/12 02:42:34.981 satip::tests::server_specs]: WARN: -s *dvbt-4:2@192.168.1.100/sat.example.com:555: source address 192.168.1.100 is not supported, ignored
+[07/12 02:42:34.982 server::tests::allocation_sharing_and_exhaustion]: stream 0: new session 0258738578 from 127.0.0.1
+[07/12 02:42:34.982 server::tests::delivers_rtp_from_virtual_tuner]: stream 0: new session 0444570782 from 127.0.0.1
+[07/12 02:42:34.982 server::tests::delivers_rtp_from_virtual_tuner]: virtual adapter 0 opened (/tmp/minisatip-rs-test-2932-459073469-0.ts)
+[07/12 02:42:34.982 server::tests::allocation_sharing_and_exhaustion]: virtual adapter 0 opened (/tmp/minisatip-rs-test-2932-2337601451-0.ts)
+[07/12 02:42:34.982 server::tests::delivers_rtp_from_virtual_tuner]: stream 0: play on adapter 0 dvbs2 11494MHz pol=h sr=22000 src=1 pids=1
+[07/12 02:42:34.982 server::tests::allocation_sharing_and_exhaustion]: stream 0: play on adapter 0 dvbs2 11494MHz pol=h sr=22000 src=1 pids=0,1
+[07/12 02:42:34.982 server::tests::allocation_sharing_and_exhaustion]: stream 1: new session 0304300247 from 127.0.0.1
+[07/12 02:42:34.982 server::tests::allocation_sharing_and_exhaustion]: stream 1: play on adapter 0 dvbs2 11494MHz pol=h sr=22000 src=1 pids=2
+[07/12 02:42:34.982 server::tests::allocation_sharing_and_exhaustion]: stream 2: new session 0102755301 from 127.0.0.1
+[07/12 02:42:34.983 server::tests::allocation_sharing_and_exhaustion]: stream 3: new session 0938172754 from 127.0.0.1
+[07/12 02:42:34.983 server::tests::allocation_sharing_and_exhaustion]: stream 0: session 0258738578 ended (teardown)
+[07/12 02:42:34.983 server::tests::allocation_sharing_and_exhaustion]: stream 1: session 0304300247 ended (teardown)
+[07/12 02:42:34.983 server::tests::allocation_sharing_and_exhaustion]: stream 2: play on adapter 0 dvbs2 12188MHz pol=h sr=27500 src=1 pids=0
+[07/12 02:42:34.983 server::tests::allocation_sharing_and_exhaustion]: stream 2: session 0102755301 ended (shutdown)
+[07/12 02:42:34.983 server::tests::allocation_sharing_and_exhaustion]: stream 3: session 0938172754 ended (shutdown)
+[07/12 02:42:34.983 server::tests::allocation_sharing_and_exhaustion]: adapter 0 closed
+[07/12 02:42:34.984 server::tests::retune_single_user_and_pid_change]: stream 0: new session 0296282581 from 127.0.0.1
+[07/12 02:42:34.984 server::tests::retune_single_user_and_pid_change]: virtual adapter 0 opened (/tmp/minisatip-rs-test-2932-1891856947-0.ts)
+[07/12 02:42:34.984 server::tests::retune_single_user_and_pid_change]: stream 0: play on adapter 0 dvbs2 11494MHz pol=h sr=22000 src=1 pids=0,1
+[07/12 02:42:34.984 server::tests::retune_single_user_and_pid_change]: stream 0: play on adapter 0 dvbs2 12188MHz pol=h sr=27500 src=1 pids=0
+[07/12 02:42:34.984 server::tests::retune_single_user_and_pid_change]: stream 0: play on adapter 0 dvbs2 12188MHz pol=h sr=27500 src=1 pids=0,5
+[07/12 02:42:34.984 server::tests::retune_single_user_and_pid_change]: stream 1: new session 0507974968 from 127.0.0.1
+[07/12 02:42:34.984 server::tests::retune_single_user_and_pid_change]: virtual adapter 1 opened (/tmp/minisatip-rs-test-2932-759575745-1.ts)
+[07/12 02:42:34.984 server::tests::retune_single_user_and_pid_change]: stream 1: play on adapter 1 dvbs2 11494MHz pol=h sr=22000 src=1 pids=0,1
+[07/12 02:42:34.984 server::tests::retune_single_user_and_pid_change]: stream 0: session 0296282581 ended (shutdown)
+[07/12 02:42:34.984 server::tests::retune_single_user_and_pid_change]: stream 1: session 0507974968 ended (shutdown)
+[07/12 02:42:34.984 server::tests::retune_single_user_and_pid_change]: adapter 0 closed
+[07/12 02:42:34.984 server::tests::retune_single_user_and_pid_change]: adapter 1 closed
+[07/12 02:42:35.008 server::tests::delivers_rtp_from_virtual_tuner]: stream 0: session 0444570782 ended (shutdown)
+[07/12 02:42:35.008 server::tests::delivers_rtp_from_virtual_tuner]: adapter 0 closed
+
+test result: ok. 45 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running unittests src/main.rs (target/debug/build/minisatip-rs/24c2d263460e71f5/out/minisatip_rs-24c2d263460e71f5)
+
+running 1 test
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/bench.rs (target/debug/build/minisatip-rs/db3cec3dc9aeccad/out/bench-db3cec3dc9aeccad)
+
+running 2 tests
+test bench_filter_and_packetize ... ignored
+test bench_udp_send ... ignored
+
+test result: ok. 0 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/e2e.rs (target/debug/build/minisatip-rs/fefda922469549e6/out/e2e-fefda922469549e6)
+
+running 2 tests
+[07/12 02:42:35.024 main]: minisatip-rs 0.1.0 starting (pid 2985)
+[07/12 02:42:35.024 main]: adapter 0: virtual tuner /tmp/minisatip-rs-e2e-2982-main/mux.ts @ 20000000 bit/s
+[07/12 02:42:35.024 main]: RTSP listening on 127.0.0.1:38203
+[07/12 02:42:35.024 main]: HTTP listening on 127.0.0.1:37911
+[07/12 02:42:35.027 main]: minisatip-rs 0.1.0 starting (pid 2990)
+[07/12 02:42:35.027 main]: adapter 0: virtual tuner /tmp/minisatip-rs-e2e-2982-home/mux.ts @ 20000000 bit/s
+[07/12 02:42:35.027 main]: RTSP listening on 127.0.0.1:34339
+[07/12 02:42:35.027 main]: HTTP listening on 127.0.0.1:37311
+[07/12 02:42:35.077 main]: minisatip-rs 0.1.0 starting (pid 3002)
+[07/12 02:42:35.078 main]: SAT>IP 127.0.0.1: "minisatip" offers 1xdvbs2, 1xdvbt, 1xdvbc, 1xdvbt2
+[07/12 02:42:35.078 main]: adapter 0: SAT>IP 127.0.0.1:34339 #0 [dvbs2] via RTP/UDP
+[07/12 02:42:35.078 main]: adapter 1: SAT>IP 127.0.0.1:34339 #0 [dvbt] via RTP/UDP
+[07/12 02:42:35.078 main]: adapter 2: SAT>IP 127.0.0.1:34339 #0 [dvbc] via RTP/UDP
+[07/12 02:42:35.078 main]: adapter 3: SAT>IP 127.0.0.1:34339 #0 [dvbt2] via RTP/UDP
+[07/12 02:42:35.078 main]: RTSP listening on 127.0.0.1:45329
+[07/12 02:42:35.078 main]: HTTP listening on 127.0.0.1:45507
+[07/12 02:42:35.115 rtsp:127.0.0.1:46304]: stream 0: new session 0145045393 from 127.0.0.1
+[07/12 02:42:35.127 rtsp:127.0.0.1:59666]: stream 0: new session 0430659200 from 127.0.0.1
+[07/12 02:42:35.156 rtsp:127.0.0.1:46304]: virtual adapter 0 opened (/tmp/minisatip-rs-e2e-2982-main/mux.ts)
+[07/12 02:42:35.156 rtsp:127.0.0.1:46304]: stream 0: play on adapter 0 dvbs2 11494MHz pol=h sr=22000 src=1 pids=1
+[07/12 02:42:35.168 rtsp:127.0.0.1:59666]: adapter 0 opened (SAT>IP 127.0.0.1:34339 #0)
+[07/12 02:42:35.168 rtsp:127.0.0.1:41338]: stream 0: new session 0343133254 from 127.0.0.1
+[07/12 02:42:35.169 rtsp:127.0.0.1:41338]: virtual adapter 0 opened (/tmp/minisatip-rs-e2e-2982-home/mux.ts)
+[07/12 02:42:35.169 rtsp:127.0.0.1:41338]: stream 0: play on adapter 0 dvbs2 11494MHz pol=h sr=22000 src=1 pids=none
+[07/12 02:42:35.169 rtsp:127.0.0.1:59666]: adapter0: SAT>IP session 0343133254 on 127.0.0.1:34339 (RTP/UDP)
+[07/12 02:42:35.170 rtsp:127.0.0.1:59666]: stream 0: play on adapter 0 dvbs2 11494MHz pol=h sr=22000 src=1 pids=1
+[07/12 02:42:35.170 rtsp:127.0.0.1:41338]: stream 0: play on adapter 0 dvbs2 11494MHz pol=h sr=22000 src=1 pids=1
+[07/12 02:42:35.292 rtsp:127.0.0.1:59666]: stream 0: session 0430659200 ended (teardown)
+[07/12 02:42:35.292 rtsp:127.0.0.1:41338]: stream 0: play on adapter 0 dvbs2 11494MHz pol=h sr=22000 src=1 pids=none
+[07/12 02:42:35.294 main]: minisatip-rs 0.1.0 starting (pid 3021)
+[07/12 02:42:35.294 main]: SAT>IP 127.0.0.1: "minisatip" offers 1xdvbs2, 1xdvbt, 1xdvbc, 1xdvbt2
+[07/12 02:42:35.294 main]: adapter 0: SAT>IP 127.0.0.1:34339 #0 [dvbs2] via RTP/TCP
+[07/12 02:42:35.294 main]: adapter 1: SAT>IP 127.0.0.1:34339 #0 [dvbt] via RTP/TCP
+[07/12 02:42:35.294 main]: adapter 2: SAT>IP 127.0.0.1:34339 #0 [dvbc] via RTP/TCP
+[07/12 02:42:35.294 main]: adapter 3: SAT>IP 127.0.0.1:34339 #0 [dvbt2] via RTP/TCP
+[07/12 02:42:35.295 main]: RTSP listening on 127.0.0.1:41661
+[07/12 02:42:35.295 main]: HTTP listening on 127.0.0.1:41979
+[07/12 02:42:35.296 rtsp:127.0.0.1:46304]: stream 1: new session 0646736143 from 127.0.0.1
+[07/12 02:42:35.344 rtsp:127.0.0.1:59190]: stream 0: new session 0736176021 from 127.0.0.1
+[07/12 02:42:35.378 rtsp:127.0.0.1:46304]: stream 1: session 0646736143 ended (teardown)
+[07/12 02:42:35.379 rtsp:127.0.0.1:46312]: stream 1: new session 0898751719 from 127.0.0.1
+[07/12 02:42:35.385 rtsp:127.0.0.1:59190]: adapter 0 opened (SAT>IP 127.0.0.1:34339 #0)
+[07/12 02:42:35.385 rtsp:127.0.0.1:41344]: stream 1: new session 0056324705 from 127.0.0.1
+[07/12 02:42:35.386 rtsp:127.0.0.1:41344]: stream 1: play on adapter 0 dvbs2 11494MHz pol=h sr=22000 src=1 pids=none
+[07/12 02:42:35.386 rtsp:127.0.0.1:59190]: adapter0: SAT>IP session 0056324705 on 127.0.0.1:34339 (RTP/TCP)
+[07/12 02:42:35.386 rtsp:127.0.0.1:59190]: stream 0: play on adapter 0 dvbs2 11494MHz pol=h sr=22000 src=1 pids=1
+[07/12 02:42:35.386 rtsp:127.0.0.1:41344]: stream 1: play on adapter 0 dvbs2 11494MHz pol=h sr=22000 src=1 pids=1
+[07/12 02:42:35.419 rtsp:127.0.0.1:46312]: stream 1: play on adapter 0 dvbs2 11494MHz pol=h sr=22000 src=1 pids=2
+[07/12 02:42:35.471 http:127.0.0.1:45082]: stream 2: HTTP stream to 127.0.0.1: dvbs2 11494MHz pol=h sr=22000 src=1 pids=0,3
+[07/12 02:42:35.475 rtsp:127.0.0.1:59190]: stream 0: session 0736176021 ended (teardown)
+[07/12 02:42:35.475 rtsp:127.0.0.1:41344]: stream 1: play on adapter 0 dvbs2 11494MHz pol=h sr=22000 src=1 pids=none
+[07/12 02:42:35.477 rtsp:127.0.0.1:41344]: stream 1: session 0056324705 ended (connection closed)
+[07/12 02:42:35.542 rtsp:127.0.0.1:46304]: stream 0: session 0145045393 ended (teardown)
+[07/12 02:42:35.625 main]: shutting down
+[07/12 02:42:35.625 main]: stream 1: session 0898751719 ended (shutdown)
+[07/12 02:42:35.625 main]: stream 2: session 0565019642 ended (shutdown)
+[07/12 02:42:35.625 main]: adapter 0 closed
+[07/12 02:42:35.627 main]: exit OK
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.62s
+
+   Doc-tests minisatip_rs
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+== clippy
+    Checking minisatip-rs v0.1.0 (/home/runner/work/minisat-ip/minisat-ip)
+error: manual implementation of `.is_multiple_of()`
+   --> src/satip.rs:255:8
+    |
+255 |     if v % div == 0 {
+    |        ^^^^^^^^^^^^ help: replace with: `v.is_multiple_of(div)`
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#manual_is_multiple_of
+    = note: `-D clippy::manual-is-multiple-of` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::manual_is_multiple_of)]`
+
+error: could not compile `minisatip-rs` (lib) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `minisatip-rs` (lib test) due to 1 previous error

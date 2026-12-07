@@ -597,11 +597,10 @@ impl Server {
             self.cfg.adapter_enabled(a) && !ad.delsys.is_empty() && ad.supports(msys)
         };
         // 1. share an adapter already tuned to this mux
-        let shared = candidates.iter().copied().find(|&a| {
-            usable(a)
-                && !st.ctl[a].users.is_empty()
-                && st.ctl[a].tuned_to(&tp)
-        });
+        let shared = candidates
+            .iter()
+            .copied()
+            .find(|&a| usable(a) && !st.ctl[a].users.is_empty() && st.ctl[a].tuned_to(&tp));
         // 2. a free adapter, preferring one already open (no re-init delay)
         let chosen = shared.or_else(|| {
             let mut free: Vec<usize> = candidates

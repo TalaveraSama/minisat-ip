@@ -45,10 +45,7 @@ fn start() -> Daemon {
 /// Spawns the daemon; `rtp_slot` keeps the RTP port ranges of concurrently
 /// running daemons apart.
 fn start_with(tag: &str, rtp_slot: u16, with_virtual: bool, extra: &[String]) -> Daemon {
-    let dir = std::env::temp_dir().join(format!(
-        "minisatip-rs-e2e-{}-{tag}",
-        std::process::id()
-    ));
+    let dir = std::env::temp_dir().join(format!("minisatip-rs-e2e-{}-{tag}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let mut args: Vec<String> = Vec::new();
     if with_virtual {
@@ -390,7 +387,11 @@ fn replica_of_remote_server() {
             assert_eq!((n - 12) % 188, 0);
             for p in buf[12..n].chunks(188) {
                 assert_eq!(p[0], 0x47);
-                assert_eq!(((p[1] as u16 & 0x1f) << 8) | p[2] as u16, 1, "{tag}: only pid 1");
+                assert_eq!(
+                    ((p[1] as u16 & 0x1f) << 8) | p[2] as u16,
+                    1,
+                    "{tag}: only pid 1"
+                );
             }
             got += 1;
         }
@@ -405,7 +406,10 @@ fn replica_of_remote_server() {
         };
         assert!(json.contains("\"pids\":\"1\""), "{tag}: {json}");
         let kind = if tcp { "rtp-tcp" } else { "rtp-udp" };
-        assert!(json.contains(&format!("\"type\":\"{kind}\"")), "{tag}: {json}");
+        assert!(
+            json.contains(&format!("\"type\":\"{kind}\"")),
+            "{tag}: {json}"
+        );
         let (h, _) = rtsp(
             &mut w,
             &mut r,

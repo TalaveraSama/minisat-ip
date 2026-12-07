@@ -210,7 +210,9 @@ pub fn parse_description(head: &str, body: &str) -> ProbeResult {
             .flatten()
     });
     ProbeResult {
-        caps: tag("X_SATIPCAP").map(|c| parse_caps(&c)).unwrap_or_default(),
+        caps: tag("X_SATIPCAP")
+            .map(|c| parse_caps(&c))
+            .unwrap_or_default(),
         rtsp_port,
         name: tag("<friendlyName"),
     }
@@ -653,11 +655,7 @@ impl RemoteSession {
             buf: Vec::with_capacity(512 * 1024),
             start: 0,
         };
-        let base = format!(
-            "rtsp://{}:{}/",
-            host_for_url(addr.ip()),
-            target.port
-        );
+        let base = format!("rtsp://{}:{}/", host_for_url(addr.ip()), target.port);
         let udp = if target.tcp {
             None
         } else {
@@ -729,8 +727,12 @@ impl RemoteSession {
         {
             let (stop, failed, writer, cseq) =
                 (stop.clone(), failed.clone(), writer.clone(), cseq.clone());
-            let (control, sess_line, label, sink) =
-                (control.clone(), sess_line.clone(), label.to_string(), sink.clone());
+            let (control, sess_line, label, sink) = (
+                control.clone(),
+                sess_line.clone(),
+                label.to_string(),
+                sink.clone(),
+            );
             thread::Builder::new()
                 .name(format!("satipc-{label}"))
                 .spawn(move || {
@@ -834,7 +836,8 @@ fn control_loop(
                 return;
             }
             Err(e)
-                if e.kind() == io::ErrorKind::WouldBlock || e.kind() == io::ErrorKind::TimedOut => {}
+                if e.kind() == io::ErrorKind::WouldBlock || e.kind() == io::ErrorKind::TimedOut => {
+            }
             Err(e) => {
                 if !stop.load(Relaxed) {
                     log_warn!("{label}: RTSP connection error: {e}");
@@ -885,7 +888,8 @@ fn udp_loop(rtp: UdpSocket, rtcp: UdpSocket, sink: &Sink, stop: &AtomicBool, fai
         match rtp.recv(&mut b) {
             Ok(n) => sink.rtp(&b[..n]),
             Err(e)
-                if e.kind() == io::ErrorKind::WouldBlock || e.kind() == io::ErrorKind::TimedOut => {}
+                if e.kind() == io::ErrorKind::WouldBlock || e.kind() == io::ErrorKind::TimedOut => {
+            }
             Err(_) => thread::sleep(Duration::from_millis(10)),
         }
         if now_ms().saturating_sub(last_rtcp) >= 500 {
@@ -986,7 +990,10 @@ mod tests {
     #[test]
     fn server_specs() {
         let s = parse_server("10.0.20.19").unwrap();
-        assert_eq!((s.host.as_str(), s.rtsp_port, s.delsys), ("10.0.20.19", None, None));
+        assert_eq!(
+            (s.host.as_str(), s.rtsp_port, s.delsys),
+            ("10.0.20.19", None, None)
+        );
         let s = parse_server("dvbs2:10.0.20.19:554").unwrap();
         assert_eq!(s.delsys, Some(sys::DVBS2));
         assert_eq!((s.rtsp_port, s.count), (Some(554), 1));
@@ -994,7 +1001,10 @@ mod tests {
         assert!(s.invert_transport);
         assert_eq!(s.delsys, Some(sys::DVBT));
         assert_eq!((s.count, s.fe), (4, Some(2)));
-        assert_eq!((s.host.as_str(), s.rtsp_port), ("sat.example.com", Some(555)));
+        assert_eq!(
+            (s.host.as_str(), s.rtsp_port),
+            ("sat.example.com", Some(555))
+        );
         let s = parse_server("~casa.local:8554").unwrap();
         assert_eq!((s.host.as_str(), s.rtsp_port), ("casa.local", Some(8554)));
         assert!(parse_server("dvbs2:").is_err());

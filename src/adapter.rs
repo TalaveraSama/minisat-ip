@@ -25,10 +25,19 @@ use std::time::{Duration, Instant};
 
 #[derive(Clone, Debug)]
 pub enum AdapterKind {
-    Dvb { adapter: u32, frontend: u32 },
-    Virtual { path: PathBuf, bitrate_bps: u64 },
+    Dvb {
+        adapter: u32,
+        frontend: u32,
+    },
+    Virtual {
+        path: PathBuf,
+        bitrate_bps: u64,
+    },
     /// A tuner of a remote SAT>IP server (replica mode, `-s`).
-    SatIp { target: Arc<RemoteTarget>, index: u32 },
+    SatIp {
+        target: Arc<RemoteTarget>,
+        index: u32,
+    },
 }
 
 /// One output subscribed to an adapter, with its precomputed PID bitmap.
@@ -464,7 +473,12 @@ impl AdapterCtl {
             let label = format!("adapter{}", ad.id);
             let sess = RemoteSession::open(target, &query, buf, ad.signal.clone(), &label)
                 .map_err(|e| {
-                    log_warn!("adapter {}: SAT>IP {}:{}: {e}", ad.id, target.host, target.port);
+                    log_warn!(
+                        "adapter {}: SAT>IP {}:{}: {e}",
+                        ad.id,
+                        target.host,
+                        target.port
+                    );
                     TuneError::Io(io::Error::other(e.to_string()))
                 })?;
             self.remote = Some(sess);

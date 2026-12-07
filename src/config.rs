@@ -328,7 +328,8 @@ impl Config {
                 }
                 "6" | "satip-xml" => {
                     for v in value()?.split(',').filter(|v| !v.trim().is_empty()) {
-                        cfg.satip_servers.push(crate::satip::parse_xml_url(v.trim())?);
+                        cfg.satip_servers
+                            .push(crate::satip::parse_xml_url(v.trim())?);
                     }
                 }
                 "O" | "satip-tcp" => cfg.satip_tcp = true,
@@ -336,7 +337,8 @@ impl Config {
                 "satip-receive-buffer" => {
                     cfg.satip_rcvbuf = parse_int(&value()?)
                         .filter(|v| *v >= 0)
-                        .ok_or("bad --satip-receive-buffer")? as usize
+                        .ok_or("bad --satip-receive-buffer")?
+                        as usize
                         * 1024
                 }
                 "L" | "lnb" => {
@@ -576,12 +578,26 @@ mod tests {
 
     #[test]
     fn satip_client_options() {
-        let c = parse(&["-N", "-O", "-s", "10.0.20.19", "--satip", "dvbs2-4:casa:8554,otro"]);
+        let c = parse(&[
+            "-N",
+            "-O",
+            "-s",
+            "10.0.20.19",
+            "--satip",
+            "dvbs2-4:casa:8554,otro",
+        ]);
         assert!(c.satip_tcp && c.disable_dvb);
         assert_eq!(c.satip_servers.len(), 3);
         assert_eq!(c.satip_servers[1].count, 4);
         assert_eq!(c.satip_servers[1].rtsp_port, Some(8554));
-        let c = parse(&["--satip-http", "8081", "-6", "http://h:81/x.xml", "--satip-receive-buffer", "1024"]);
+        let c = parse(&[
+            "--satip-http",
+            "8081",
+            "-6",
+            "http://h:81/x.xml",
+            "--satip-receive-buffer",
+            "1024",
+        ]);
         assert_eq!((c.satip_http_port, c.satip_rcvbuf), (8081, 1024 * 1024));
         assert_eq!(c.satip_servers[0].http_port, Some(81));
         assert!(Config::parse(vec!["p".into(), "-s".into(), "h:x".into()]).is_err());
